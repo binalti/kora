@@ -341,8 +341,10 @@ route(/^$|^home$/, async (view) => {
     const blocks = await dayMatches(today);
     const all = flatten(blocks);
     const live = all.filter((m) => m.status?.type?.state === 'in');
-    $('#hsLive').textContent = arNum(live.length);
-    $('#hsToday').textContent = arNum(all.length);
+    const eg = egyToday();
+    const egLive = eg.filter((m) => m.status && !m.status.includes('انتهت') && !m.status.includes('لم تبدأ'));
+    $('#hsLive').textContent = arNum(live.length + egLive.length);
+    $('#hsToday').textContent = arNum(all.length + eg.length);
     const order = new Map(S.leagues.map((l) => [l.slug, l.order]));
     blocks.sort((a, b) => (order.get(a.slug) ?? 99) - (order.get(b.slug) ?? 99));
 
