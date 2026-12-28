@@ -136,7 +136,7 @@ html[data-theme="light"] .crest{filter:none}
 .team-name{font-size:13px;font-weight:700;line-height:1.25;overflow:hidden;text-overflow:ellipsis;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .match-mid{display:grid;justify-items:center;gap:2px;min-width:64px}
-.score{font-size:19px;font-weight:900;letter-spacing:1px;direction:ltr;font-variant-numeric:tabular-nums}
+.score{font-size:19px;font-weight:900;letter-spacing:1px;direction:rtl;font-variant-numeric:tabular-nums}
 .score.dim{color:var(--muted);font-size:14px;font-weight:800}
 .kick{font-size:11.5px;color:var(--muted);font-weight:700;direction:ltr}
 .pill{font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:99px;letter-spacing:.2px;white-space:nowrap}
@@ -185,6 +185,7 @@ html[data-theme="light"] .crest{filter:none}
 /* ===== tables ===== */
 .tbl{width:100%;border-collapse:collapse;font-size:12px}
 .tbl th{font-size:10px;color:var(--muted);font-weight:800;padding:8px 4px;text-align:center;background:var(--card2);position:sticky;top:0}
+.tbl th:nth-child(2){text-align:start}
 .tbl th:first-child,.tbl td:first-child{width:26px}
 .tbl td{padding:8px 4px;text-align:center;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
 .tbl tr:last-child td{border-bottom:0}
@@ -236,7 +237,7 @@ html[data-theme="light"] .crest{filter:none}
 .md-team img{width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 8px 18px rgba(0,0,0,.5))}
 html[data-theme="light"] .md-team img{filter:none}
 .md-team b{font-size:13px;font-weight:800;line-height:1.3}
-.md-num{font-size:34px;font-weight:900;letter-spacing:-1px;direction:ltr;font-variant-numeric:tabular-nums;line-height:1}
+.md-num{font-size:34px;font-weight:900;letter-spacing:-1px;direction:rtl;font-variant-numeric:tabular-nums;line-height:1}
 .md-num .vs{font-size:15px;color:var(--muted);font-weight:800;letter-spacing:0}
 .md-time{text-align:center;font-size:12px;color:var(--muted);margin-top:14px;font-weight:700}
 .md-tabs{margin:14px 0 10px}
