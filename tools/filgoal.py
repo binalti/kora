@@ -57,31 +57,22 @@ def parse_matches(html):
 
 
 def main():
+    today = date.today().isoformat()
     days = {}
-    today = date.today()
-    urls = []
-    for delta in (-1, 0, 1):
-        d = today + timedelta(days=delta)
-        urls.append((d.isoformat(), f'{BASE}/matches/{d.isoformat()}'))
-    urls.append((today.isoformat(), f'{BASE}/matches'))
-
-    for iso, url in urls:
-        try:
-            html = fetch(url)
-        except Exception as e:
-            print('fetch failed', url, e)
-            continue
+    try:
+        html = fetch(f'{BASE}/matches')
         ms = parse_matches(html)
-        print(url, '->', len(ms), 'matches')
+        print('today page ->', len(ms), 'matches')
         if ms:
-            days.setdefault(iso, ms)
+            days[today] = ms
+    except Exception as e:
+        print('fetch failed', e)
 
-    data = {'updated': date.today().isoformat(), 'days': days}
+    data = {'updated': today, 'days': days}
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, indent=1)
-    total = sum(len(v) for v in days.values())
-    print('wrote', OUT, total, 'matches across', len(days), 'days')
+    print('wrote', OUT, sum(len(v) for v in days.values()), 'matches for', today)
 
 
 if __name__ == '__main__':
