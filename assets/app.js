@@ -154,17 +154,20 @@ function matchCard(m, opts = {}) {
     ${tv.length ? `<div class="match-foot">${tv.map((n) => `<span class="tv-tag">📺 ${esc(n)}</span>`).join('')}</div>` : ''}
   </a>`;
 }
-function leagueBlock(slug, league, matches) {
+function leagueBlock(slug, league, matches, other) {
   if (!matches.length) return '';
   const lg = league || S.leagues.find((l) => l.slug === slug) || {};
-  return `<div class="league-block">
-    <a class="league-head" href="#/league/${slug}">
+  const head = `<div class="league-head">
       ${lg.logo ? `<img src="${esc(lg.logo)}" alt="" loading="lazy">` : ''}
       <span>${esc(lg.ar || lg.name_en || slug)}</span>
       <span class="flag">${esc(lg.country || '')}</span>
-    </a>
-    ${matches.map((m) => matchCard(m, { slug })).join('')}
-  </div>`;
+    </div>`;
+  const headLink = other ? head : `<a class="league-head" href="#/league/${slug}">
+      ${lg.logo ? `<img src="${esc(lg.logo)}" alt="" loading="lazy">` : ''}
+      <span>${esc(lg.ar || lg.name_en || slug)}</span>
+      <span class="flag">${esc(lg.country || '')}</span>
+    </a>`;
+  return `<div class="league-block">${headLink}${matches.map((m) => matchCard(m, { slug })).join('')}</div>`;
 }
 function skeletons(n = 4) { return Array.from({ length: n }, () => '<div class="skel"></div>').join(''); }
 function emptyBox(icon, title, sub) {
@@ -172,14 +175,64 @@ function emptyBox(icon, title, sub) {
 }
 
 /* ---------- data assembly ---------- */
-async function dayMatches(dateStr, slugs = S.leagues.map((l) => l.slug)) {
-  const results = await Promise.all(slugs.map(async (slug) => {
-    try {
-      const d = await scoreboard(slug, dateStr);
-      return { slug, league: S.leagues.find((l) => l.slug === slug), events: d.events || [] };
-    } catch { return { slug, league: S.leagues.find((l) => l.slug === slug), events: [] }; }
-  }));
-  return results.filter((r) => r.events.length);
+const OTHER_AR = {
+  'A-League Men': 'الدوري الأسترالي', 'A-League': 'الدوري الأسترالي', 'Scottish Premiership': 'الدوري الأسكتلندي',
+  'Liga MX': 'الدوري المكسيكي', 'MLS': 'الدوري الأمريكي', 'Turkish Super Lig': 'الدوري التركي',
+  'Belgian Pro League': 'الدوري البلجيكي', 'Greek Super League': 'الدوري اليوناني',
+  'Swiss Super League': 'الدوري السويسري', 'Austrian Bundesliga': 'الدوري النمساوي',
+  'Copa Libertadores': 'كوبا ليبرتادوريس', 'Copa Sudamericana': 'كوبا سودأمريكانا',
+  'Brazilian Serie A': 'الدوري البرازيلي', 'Argentine Liga Profesional de Futbol': 'الدوري الأرجنتيني',
+  'Club Friendly': 'مباريات ودية', 'Club Friendlies': 'مباريات ودية',
+  'Egyptian Premier League': 'الدوري المصري', 'CAF Champions League': 'دوري أبطال أفريقيا',
+  'CAF Confederation Cup': 'كأس الكونفدرالية', 'English FA Cup': 'كأس إنجلترا',
+  'Copa del Rey': 'كأس ملك إسبانيا', 'Coppa Italia': 'كأس إيطاليا', 'DFB-Pokal': 'كأس ألمانيا',
+  'Coupe de France': 'كأس فرنسا', 'English Carabao Cup': 'كأس الرابطة الإنجليزية',
+  'English League Championship': 'دوري الدرجة الأولى الإنجليزي', '2. Bundesliga': 'الدرجة الثانية الألماني',
+  'Spanish LALIGA 2': 'الدرجة الثانية الإسباني', 'Italian Serie B': 'الدرجة الثانية الإيطالي',
+  'French Ligue 2': 'الدرجة الثانية الفرنسي', 'UEFA Champions League': 'دوري أبطال أوروبا',
+  'UEFA Europa League': 'الدوري الأوروبي', 'FIFA World Cup': 'كأس العالم', 'Africa Cup of Nations': 'كأس الأمم الأفريقية',
+};
+
+async function dayMatches(dateStr, slugs) {
+  const covered = slugs || S.leagues.map((l) => l.slug);
+  const jobs = covered.map((slug) => scoreboard(slug, dateStr)
+    .then((d) => ({ slug, events: d.events || [] }))
+    .catch(() => ({ slug, events: [] })));
+  const wantAll = covered.length >= S.leagues.length;
+  if (wantAll) {
+    jobs.push(api(`${ESPN}/all/scoreboard?dates=${dateStr}`, 45000)
+      .then((d) => ({ slug: '__all', events: d.events || [] }))
+      .catch(() => ({ slug: '__all', events: [] })));
+  }
+  const res = await Promise.all(jobs);
+  const seen = new Set();
+  const blocks = [];
+  for (const r of res) {
+    if (r.slug === '__all' || !r.events.length) continue;
+    blocks.push({ slug: r.slug, league: S.leagues.find((l) => l.slug === r.slug), events: r.events });
+    r.events.forEach((e) => seen.add(e.id));
+  }
+  const allRes = res.find((r) => r.slug === '__all');
+  if (allRes) {
+    const extra = new Map();
+    for (const e of allRes.events) {
+      if (seen.has(e.id)) continue;
+      const name = e.competitions?.[0]?.altGameNote || 'دوريات تانية';
+      if (!extra.has(name)) extra.set(name, []);
+      extra.get(name).push(e);
+    }
+    for (const [name, events] of extra) {
+      const lid = ((events[0]?.uid || '').match(/l:(\d+)/) || [])[1];
+      blocks.push({
+        slug: 'all', other: true,
+        league: { slug: 'all', ar: OTHER_AR[name] || name, country: '', logo: lid ? `https://a.espncdn.com/i/leaguelogos/soccer/500/${lid}.png` : '' },
+        events,
+      });
+    }
+  }
+  const order = new Map(S.leagues.map((l) => [l.slug, l.order]));
+  blocks.sort((a, b) => ((order.get(a.slug) ?? 900) - (order.get(b.slug) ?? 900)) || String(a.league.ar).localeCompare(String(b.league.ar), 'ar'));
+  return blocks;
 }
 function flatten(blocks) {
   const out = [];
@@ -245,10 +298,12 @@ route(/^$|^home$/, async (view) => {
     }
     const upcoming = blocks.map((b) => ({ ...b, events: b.events.filter((e) => e.status?.type?.state !== 'post') }));
     const done = blocks.map((b) => ({ ...b, events: b.events.filter((e) => e.status?.type?.state === 'post') })).filter((b) => b.events.length);
-    const html = upcoming.filter((b) => b.events.length).map((b) => leagueBlock(b.slug, b.league, b.events)).join('');
+    const main = upcoming.filter((b) => b.events.length && !b.other);
+    const otherB = upcoming.filter((b) => b.events.length && b.other);
+    const html = [...main, ...otherB.slice(0, 3)].map((b) => leagueBlock(b.slug, b.league, b.events, b.other)).join('');
     $('#homeToday').innerHTML = `<div class="sec"><div class="sec-head"><h2>ماتشات النهاردة</h2><a href="#/matches">الجدول الكامل</a></div>
-      <div class="stack">${html || emptyBox('⚽', 'مفيش ماتشات في الدوريات المتابعة النهاردة', 'بص على بكرة أو على الدوريات التانية من صفحة الماتشات.')}</div></div>
-      ${done.length ? `<div class="sec"><div class="sec-head"><h2>خلصت النهاردة</h2></div><div class="stack">${done.map((b) => leagueBlock(b.slug, b.league, b.events)).join('')}</div></div>` : ''}`;
+      <div class="stack">${html || emptyBox('⚽', 'مفيش ماتشات النهاردة', 'بص على بكرة أو على الدوريات التانية من صفحة الماتشات.')}</div></div>
+      ${done.length ? `<div class="sec"><div class="sec-head"><h2>خلصت النهاردة</h2></div><div class="stack">${done.slice(0, 4).map((b) => leagueBlock(b.slug, b.league, b.events, b.other)).join('')}</div></div>` : ''}`;
   } catch (e) {
     $('#homeToday').innerHTML = `<div class="sec"><div class="error-box">مش قادرين نجيب ماتشات النهاردة دلوقتي. اسحب لتحديث الصفحة أو جرّب تاني بعد شوية.</div></div>`;
   }
@@ -316,7 +371,7 @@ async function renderMatchList() {
   blocks.sort((a, b) => (order.get(a.slug) ?? 99) - (order.get(b.slug) ?? 99));
   const total = blocks.reduce((n, b) => n + b.events.length, 0);
   list.innerHTML = `<div class="tiny muted" style="margin:0 2px 4px">${arNum(total)} ماتش · ${esc(fmtDay(dayOffset(matchState.day).toISOString()))}</div>` +
-    blocks.map((b) => leagueBlock(b.slug, b.league, b.events)).join('');
+    blocks.map((b) => leagueBlock(b.slug, b.league, b.events, b.other)).join('');
 }
 
 /* ---------- TABLES ---------- */
@@ -604,7 +659,7 @@ route(/^watch$/, async (view) => {
   try {
     const blocks = await dayMatches(dayKey(dayOffset(0)));
     const withTv = blocks.map((b) => ({ ...b, events: b.events.filter((e) => ((e.competitions?.[0]?.broadcasts) || []).flatMap((x) => x.names || []).length) })).filter((b) => b.events.length);
-    $('#wList').innerHTML = withTv.length ? withTv.map((b) => leagueBlock(b.slug, b.league, b.events)).join('')
+    $('#wList').innerHTML = withTv.length ? withTv.map((b) => leagueBlock(b.slug, b.league, b.events, b.other)).join('')
       : emptyBox('📺', 'مفيش قنوات معلنة لماتشات النهاردة', 'أوقات كتير القنوات بتتعلن قبل الماتش بساعات. جرّب تاني بعد شوية.');
   } catch {
     $('#wList').innerHTML = `<div class="error-box">مش قادرين نجيب بيانات البث دلوقتي.</div>`;
