@@ -30,6 +30,16 @@ function fmtDay(iso) {
   try { return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', timeZone: TZ }).format(new Date(iso)); }
   catch { return ''; }
 }
+const MONTHS_AR = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function arDate(str) {
+  if (!str) return '';
+  const m = String(str).match(/(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/);
+  if (m) {
+    const idx = ['january','february','march','april','may','june','july','august','september','october','november','december'].indexOf(m[2].toLowerCase());
+    if (idx >= 0) return m[1] + ' ' + MONTHS_AR[idx] + ' ' + m[3];
+  }
+  return String(str);
+}
 function relTime(iso) {
   if (!iso) return '';
   const diff = (Date.now() - new Date(iso)) / 60000;
@@ -176,7 +186,7 @@ function emptyBox(icon, title, sub) {
 
 /* ---------- data assembly ---------- */
 const OTHER_AR = {
-  'A-League Men': 'الدوري الأسترالي', 'A-League': 'الدوري الأسترالي', 'Scottish Premiership': 'الدوري الأسكتلندي',
+  'A-League Men': 'الدوري الأسترالي', 'A-League': 'الدوري الأسترالي', 'A-League Women': 'الدوري الأسترالي للسيدات', 'Scottish Premiership': 'الدوري الأسكتلندي',
   'Liga MX': 'الدوري المكسيكي', 'MLS': 'الدوري الأمريكي', 'Turkish Super Lig': 'الدوري التركي',
   'Belgian Pro League': 'الدوري البلجيكي', 'Greek Super League': 'الدوري اليوناني',
   'Swiss Super League': 'الدوري السويسري', 'Austrian Bundesliga': 'الدوري النمساوي',
@@ -430,7 +440,7 @@ async function renderTable(body, slug) {
       <thead><tr><th>#</th><th style="text-align:start">الفريق</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th><th>له</th><th>عليه</th><th>+/-</th><th>نقط</th></tr></thead>
       <tbody>${group.rows.map((r) => `<tr class="${isFav(r.id) ? 'me' : ''}" data-tid="${esc(r.id || '')}" data-name="${esc(r.name || '')}">
         <td><span class="rank-badge rank-${r.rank}">${arNum(r.rank)}</span></td>
-        <td><div class="tm">${r.logo ? `<img src="${esc(r.logo)}" alt="" loading="lazy">` : ''}<span>${esc(r.name_ar || r.name)}</span></div></td>
+        <td><div class="tm">${r.logo ? `<img src="${esc(r.logo)}" alt="" loading="lazy">` : `<span class="crest-fb" style="width:20px;height:20px;flex:0 0 20px;font-size:8.5px">${esc((r.name_ar || r.name || '?').slice(0, 2))}</span>`}<span>${esc(r.name_ar || r.name)}</span></div></td>
         <td>${arNum(r.played)}</td><td>${arNum(r.win)}</td><td>${arNum(r.draw)}</td><td>${arNum(r.loss)}</td>
         <td>${arNum(r.gf)}</td><td>${arNum(r.ga)}</td><td>${r.gd > 0 ? '+' + r.gd : arNum(r.gd)}</td><td class="pts">${arNum(r.pts)}</td>
       </tr>`).join('')}</tbody>
@@ -454,7 +464,7 @@ async function renderTable(body, slug) {
 
 function renderEgypt(view) {
   const e = S.egy;
-  view.innerHTML = `<div class="sec-head" style="margin-top:2px"><h2>الدوري المصري</h2><span class="tiny muted">${esc(e?.updated || '')}</span></div>`;
+  view.innerHTML = `<div class="sec-head" style="margin-top:2px"><h2>الدوري المصري</h2><span class="tiny muted">${esc(arDate(e?.updated || ''))}</span></div>`;
   if (!e || !e.rows?.length) {
     view.innerHTML += emptyBox('🇪🇬', 'جدول الدوري المصري مش متاح دلوقتي', 'جرّب تحديث الصفحة بعد شوية.');
     return;

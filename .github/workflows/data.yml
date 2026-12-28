@@ -1,0 +1,31 @@
+name: refresh data
+
+on:
+  schedule:
+    - cron: '*/20 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Build data
+        run: node tools/build-data.mjs
+      - name: Commit if changed
+        run: |
+          git config user.name "costarica-bot"
+          git config user.email "lpclqt@mail.instinct.com"
+          git add data
+          if git diff --staged --quiet; then
+            echo "no changes"
+          else
+            git commit -m "data refresh $(date -u +%FT%TZ)"
+            git push
+          fi
