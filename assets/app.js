@@ -941,6 +941,16 @@ route(/^player\/([\w.]+)\/(\d+)$/, async (view, m) => {
     return;
   }
   const team = a.team || {};
+  let goals = '-', assists = '-';
+  try {
+    const sc = await scorersData(slug);
+    if (sc) {
+      const g = (sc.goals || []).find((x) => String(x.id) === String(id));
+      const as = (sc.assists || []).find((x) => String(x.id) === String(id));
+      if (g) goals = String(g.value);
+      if (as) assists = String(as.value);
+    }
+  } catch { }
   const initials = (a.displayName || '?').split(' ').map((w) => w[0]).slice(0, 2).join('');
   view.innerHTML = `
     <a class="tiny muted" href="#/league/${slug}" style="display:inline-block;margin-bottom:10px">← ${esc(lg.ar || 'رجوع')}</a>
@@ -951,10 +961,11 @@ route(/^player\/([\w.]+)\/(\d+)$/, async (view, m) => {
         <span class="tiny muted">${esc(arPos((a.position || {}).displayName || ''))}${a.jersey ? ' · رقم ' + esc(a.jersey) : ''}</span>
       </div>
       <div class="hero-stats" style="margin-top:16px">
+        <div class="hero-stat"><b>${esc(goals)}</b><span>أهداف</span></div>
+        <div class="hero-stat"><b>${esc(assists)}</b><span>صناعة</span></div>
         <div class="hero-stat"><b>${arNum(a.age)}</b><span>السن</span></div>
-        <div class="hero-stat"><b style="font-size:14px">${esc(arCountry(a.citizenship) || '-')}</b><span>الجنسية</span></div>
-        <div class="hero-stat"><b style="font-size:14px">${esc(arPos(a.position?.displayName || a.position?.abbreviation || '-'))}</b><span>المركز</span></div>
       </div>
+      <div class="tiny muted" style="margin-top:10px">${esc(arPos(a.position?.displayName || a.position?.abbreviation || ''))}${a.citizenship ? ' · ' + esc(arCountry(a.citizenship)) : ''}${a.jersey ? ' · رقم ' + esc(a.jersey) : ''}</div>
       ${team.id ? `<div style="margin-top:14px"><a class="btn" href="#/team/${slug}/${team.id}">
         ${team.logos?.[0]?.href ? `<img src="${esc(team.logos[0].href)}" alt="" style="width:20px;height:20px;object-fit:contain">` : ''}
         ${esc(teamAr(team.displayName || ''))}</a></div>` : ''}
