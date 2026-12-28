@@ -1,0 +1,17 @@
+{
+  "name": "كوستاريكا كورة",
+  "short_name": "كوستاريكا كورة",
+  "description": "ماتشات النهاردة، نتايج مباشرة، مواعيد، جداول وأخبار الكورة.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#05080D",
+  "theme_color": "#05080D",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

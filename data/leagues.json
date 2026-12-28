@@ -1,0 +1,122 @@
+[
+ {
+  "slug": "eng.1",
+  "ar": "الدوري الإنجليزي",
+  "country": "إنجلترا",
+  "group": "أوروبا",
+  "order": 1,
+  "logo": "https://a.espncdn.com/i/leaguelogos/soccer/500/23.png",
+  "season": "",
+  "name_en": "English Premier League"
+ },
+ {
+  "slug": "esp.1",
+  "ar": "الدوري الإسباني",
+  "country": "إسبانيا",
+  "group": "أوروبا",
+  "order": 2,
+  "logo": "https://a.espncdn.com/i/leaguelogos/soccer/500/15.png",
+  "season": "",
+  "name_en": "Spanish LALIGA"
+ },
+ {
+  "slug": "ita.1",
+  "ar": "الدوري الإيطالي",
+  "country": "إيطاليا",
+  "group": "أوروبا",
+  "order": 3,
+  "logo": "https://a.espncdn.com/i/leaguelogos/soccer/500/12.png",
+  "season": "",
+  "name_en": "Italian Serie A"
+ },
+ {
+  "slug": "ger.1",
+  "ar": "الدوري الألماني",
+  "country": "ألمانيا",
+  "group": "أوروبا",
+  "order": 4,
+  "logo": "https://a.espncdn.com/i/leaguelogos/soccer/500/10.png",
+  "season": "",
+  "name_en": "German Bundesliga"
+ },
+ {
+  "slug": "fra.1",
+  "ar": "الدوري الفرنسي",
+  "country": "فرنسا",
+  "group": "أوروبا",
+  "order": 5,
+  "logo": "https://a.espncdn.com/i/leaguelogos/soccer/500/9.png",
+  "season": "",
+  "name_en": "French Ligue 1"
+ },
+ {
+  "slug": "uefa.champions",
+  "ar": "دوري أبطال أوروبا",
+  "country": "أوروبا",
+  "group": "أوروبا",
+  "order": 6,
+  "logo": "https://a.espncdn.com/i/leaguelogos/soccer/500/2.png",
+  "season": "",
+  "name_en": "UEFA Champions League"
+ },
+ {
+  "slug": "uefa.europa",
+  "ar": "الدوري الأوروبي",
+  "country": "أوروبا",
+  "group": "أوروبا",
+  "order": 7,
+  "logo": "https://a.espncdn.com/i/leaguelogos/soccer/500/2310.png",
+  "season": "",
+  "name_en": "UEFA Europa League"
+ },
+ {
+  "slug": "por.1",
+  "ar": "الدوري البرتغالي",
+  "country": "البرتغال",
+  "group": "أوروبا",
+  "order": 8,
+  "logo": "https://a.espncdn.com/i/leaguelogos/soccer/500/14.png",
+  "season": "",
+  "name_en": "Portuguese Primeira Liga"
+ },
+ {
+  "slug": "ned.1",
+  "ar": "الدوري الهولندي",
+  "country": "هولندا",
+  "group": "أوروبا",
+  "order": 9,
+  "logo": "https://a.espncdn.com/i/leaguelogos/soccer/500/11.png",
+  "season": "",
+  "name_en": "Dutch Eredivisie"
+ },
+ {
+  "slug": "ksa.1",
+  "ar": "الدوري السعودي",
+  "country": "السعودية",
+  "group": "عربي",
+  "order": 10,
+  "logo": "https://a.espncdn.com/i/leaguelogos/soccer/500/2488.png",
+  "season": "",
+  "name_en": "Saudi Pro League"
+ },
+ {
+  "slug": "caf.nations",
+  "ar": "كأس الأمم الأفريقية",
+  "country": "أفريقيا",
+  "group": "أفريقيا",
+  "order": 11,
+  "logo": "https://a.espncdn.com/i/leaguelogos/soccer/500/76.png",
+  "season": "",
+  "name_en": "Africa Cup of Nations"
+ },
+ {
+  "slug": "fifa.world",
+  "ar": "كأس العالم",
+  "country": "العالم",
+  "group": "عالمي",
+  "order": 12,
+  "logo": "https://a.espncdn.com/i/leaguelogos/soccer/500/4.png",
+  "season": "",
+  "name_en": "FIFA World Cup"
+ }
+]
