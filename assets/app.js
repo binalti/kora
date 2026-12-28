@@ -795,6 +795,33 @@ route(/^settings$/, (view) => {
 
 
 /* ---------- SCORERS + SQUAD + PLAYER ---------- */
+const POS_FULL_AR = {
+  'Goalkeeper': 'حراسة مرمى', 'Defender': 'دفاع', 'Midfielder': 'وسط ملعب', 'Forward': 'هجوم',
+  'Attacker': 'مهاجم', 'Centre-Back': 'قلب دفاع', 'Full-Back': 'ظهير', 'Winger': 'جناح',
+  'Defensive Midfielder': 'وسط مدافع', 'Attacking Midfielder': 'وسط مهاجم', 'Striker': 'مهاجم صريح',
+};
+const COUNTRY_AR = {
+  'Norway': 'النرويج', 'England': 'إنجلترا', 'Spain': 'إسبانيا', 'France': 'فرنسا', 'Brazil': 'البرازيل',
+  'Argentina': 'الأرجنتين', 'Portugal': 'البرتغال', 'Germany': 'ألمانيا', 'Italy': 'إيطاليا',
+  'Netherlands': 'هولندا', 'Belgium': 'بلجيكا', 'Egypt': 'مصر', 'Morocco': 'المغرب', 'Algeria': 'الجزائر',
+  'Tunisia': 'تونس', 'Saudi Arabia': 'السعودية', 'Nigeria': 'نيجيريا', 'Senegal': 'السنغال',
+  'Ivory Coast': 'ساحل العاج', 'Ghana': 'غانا', 'Cameroon': 'الكاميرون', 'Croatia': 'كرواتيا',
+  'Serbia': 'صربيا', 'Poland': 'بولندا', 'Denmark': 'الدنمارك', 'Sweden': 'السويد', 'Scotland': 'اسكتلندا',
+  'Ireland': 'أيرلندا', 'Wales': 'ويلز', 'Turkey': 'تركيا', 'Greece': 'اليونان', 'Switzerland': 'سويسرا',
+  'Austria': 'النمسا', 'Ukraine': 'أوكرانيا', 'Russia': 'روسيا', 'USA': 'أمريكا', 'United States': 'أمريكا',
+  'Mexico': 'المكسيك', 'Colombia': 'كولومبيا', 'Uruguay': 'أوروغواي', 'Chile': 'تشيلي', 'Peru': 'بيرو',
+  'Japan': 'اليابان', 'South Korea': 'كوريا الجنوبية', 'Australia': 'أستراليا', 'Canada': 'كندا',
+  'Georgia': 'جورجيا', 'Albania': 'ألبانيا', 'Slovakia': 'سلوفاكيا', 'Czechia': 'التشيك', 'Hungary': 'المجر',
+  'Romania': 'رومانيا', 'Bulgaria': 'بلغاريا', 'Israel': 'إسرائيل', 'Iraq': 'العراق', 'Jordan': 'الأردن',
+  'Qatar': 'قطر', 'UAE': 'الإمارات', 'Kuwait': 'الكويت', 'Oman': 'عمان', 'Bahrain': 'البحرين',
+  'South Africa': 'جنوب أفريقيا', 'Mali': 'مالي', 'Burkina Faso': 'بوركينا فاسو', 'DR Congo': 'الكونغو',
+  'Guinea': 'غينيا', 'Angola': 'أنغولا', 'Zambia': 'زامبيا', 'Uganda': 'أوغندا', 'Kenya': 'كينيا',
+  'Finland': 'فنلندا', 'Iceland': 'آيسلندا', 'Bosnia and Herzegovina': 'البوسنة', 'Slovenia': 'سلوفينيا',
+  'North Macedonia': 'مقدونيا الشمالية', 'Montenegro': 'الجبل الأسود', 'Kosovo': 'كوسوفو', 'Armenia': 'أرمينيا',
+};
+const arPos = (p) => POS_FULL_AR[p] || p || '';
+const arCountry = (c) => COUNTRY_AR[c] || c || '';
+
 const POS_AR = { G: 'حراسة', GK: 'حراسة', D: 'دفاع', M: 'وسط', F: 'هجوم', '': 'لاعب' };
 
 async function scorersData(slug) {
@@ -816,7 +843,7 @@ async function renderScorers(slug) {
       <span class="num">${arNum(i + 1)}</span>
       ${r.logo ? `<img src="${esc(r.logo)}" alt="" style="width:18px;height:18px;object-fit:contain">` : ''}
       <span style="display:grid;line-height:1.25"><b style="font-size:12.5px">${esc(r.name)}</b>
-        <span class="tiny muted">${esc(r.team_ar || r.team)} · ${esc(r.pos || '')}</span></span>
+        <span class="tiny muted">${esc(r.team_ar || r.team)}${r.pos ? ' · ' + esc(r.pos) : ''}</span></span>
       <span class="pos" style="font-size:13px;font-weight:900;color:var(--accent)">${esc(String(r.value))} <span style="font-size:9.5px;color:var(--muted)">${unit}</span></span>
     </a>`;
   return `<div class="sec-head"><h2>الهدافين</h2><span class="tiny muted">${esc(relTime(d.updated))}</span></div>
@@ -844,7 +871,7 @@ async function loadSquad(slug, teamId) {
         <h4>${esc(POS_AR[k] || 'لاعبين')} <span class="tiny muted">${groups[k].length}</span></h4>
         ${groups[k].sort((a, b) => Number(a.jersey || 99) - Number(b.jersey || 99)).map((a) => `<a class="pl" href="#/player/${slug}/${a.id}">
           <span class="num">${esc(a.jersey || '')}</span><span>${esc(a.displayName || '')}</span>
-          <span class="pos">${esc(a.citizenship || '')}${a.age ? ' · ' + arNum(a.age) : ''}</span></a>`).join('')}
+          <span class="pos">${esc(arCountry(a.citizenship))}${a.age ? ' · ' + arNum(a.age) : ''}</span></a>`).join('')}
       </div>`).join('');
   } catch {
     el.innerHTML = emptyBox('👥', 'القائمة مش متاحة', 'جرّب تاني بعد شوية.');
@@ -872,12 +899,12 @@ route(/^player\/([\w.]+)\/(\d+)$/, async (view, m) => {
       <div class="md-team" style="justify-items:center;gap:8px">
         <span class="crest-fb" style="width:74px;height:74px;font-size:24px">${esc(initials)}</span>
         <b style="font-size:19px">${esc(a.displayName || '')}</b>
-        <span class="tiny muted">${esc((a.position || {}).displayName || '')}${a.jersey ? ' · رقم ' + esc(a.jersey) : ''}</span>
+        <span class="tiny muted">${esc(arPos((a.position || {}).displayName || ''))}${a.jersey ? ' · رقم ' + esc(a.jersey) : ''}</span>
       </div>
       <div class="hero-stats" style="margin-top:16px">
         <div class="hero-stat"><b>${arNum(a.age)}</b><span>السن</span></div>
-        <div class="hero-stat"><b style="font-size:14px">${esc(a.citizenship || '-')}</b><span>الجنسية</span></div>
-        <div class="hero-stat"><b style="font-size:14px">${esc(a.position?.abbreviation || '-')}</b><span>المركز</span></div>
+        <div class="hero-stat"><b style="font-size:14px">${esc(arCountry(a.citizenship) || '-')}</b><span>الجنسية</span></div>
+        <div class="hero-stat"><b style="font-size:14px">${esc(arPos(a.position?.displayName || a.position?.abbreviation || '-'))}</b><span>المركز</span></div>
       </div>
       ${team.id ? `<div style="margin-top:14px"><a class="btn" href="#/team/${slug}/${team.id}">
         ${team.logos?.[0]?.href ? `<img src="${esc(team.logos[0].href)}" alt="" style="width:20px;height:20px;object-fit:contain">` : ''}
