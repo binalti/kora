@@ -140,7 +140,8 @@ async function loadStatic() {
 const EGY_LEAGUE_HINTS = ['مصري', 'مصر', 'أفريقيا', 'افريقيا'];
 function egyToday() {
   const days = (S.fg && S.fg.days) || {};
-  const key = dayKey(new Date());
+  const d = new Date();
+  const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const list = days[key] || [];
   return list.filter((m) => EGY_LEAGUE_HINTS.some((h) => (m.league || '').includes(h)));
 }
