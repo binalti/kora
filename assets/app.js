@@ -425,7 +425,9 @@ async function renderMatchList() {
   const order = new Map(S.leagues.map((l) => [l.slug, l.order]));
   blocks.sort((a, b) => (order.get(a.slug) ?? 99) - (order.get(b.slug) ?? 99));
   const total = blocks.reduce((n, b) => n + b.events.length, 0);
+  const egyBlockHtml = matchState.league === 'all' && matchState.day === 0 ? egyBlock() : '';
   list.innerHTML = `<div class="tiny muted" style="margin:0 2px 4px">${arNum(total)} ماتش · ${esc(fmtDay(dayOffset(matchState.day).toISOString()))}</div>` +
+    egyBlockHtml +
     blocks.map((b) => leagueBlock(b.slug, b.league, b.events, b.other)).join('');
 }
 
