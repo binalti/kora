@@ -16,6 +16,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: Egyptian league feed (FilGoal)
+        run: python3 tools/filgoal.py
       - name: Build data
         run: node tools/build-data.mjs
       - name: Commit if changed
