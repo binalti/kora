@@ -1,0 +1,21 @@
+name: probe sources
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: probe
+        run: |
+          UA='Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36'
+          echo "=== sofascore scheduled ==="
+          curl -s -m 25 -A "$UA" -H 'Accept: application/json' -o /tmp/s1.json -w 'code=%{http_code} bytes=%{size_download}\n' "https://api.sofascore.com/api/v1/sport/football/scheduled-events/2026-12-28"
+          head -c 300 /tmp/s1.json; echo
+          echo "=== sofascore egypt tournament search ==="
+          curl -s -m 25 -A "$UA" -o /tmp/s2.json -w 'code=%{http_code} bytes=%{size_download}\n' "https://api.sofascore.com/api/v1/search/all?q=Egyptian%20Premier%20League"
+          head -c 500 /tmp/s2.json; echo
+          echo "=== fotmob ==="
+          curl -s -m 25 -A "$UA" -o /tmp/s3.json -w 'code=%{http_code} bytes=%{size_download}\n' "https://www.fotmob.com/api/matches?date=20261228"
+          head -c 200 /tmp/s3.json; echo
