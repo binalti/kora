@@ -123,8 +123,8 @@ const summaryApi = (slug, id) => api(`${ESPN}/${slug}/summary?event=${id}`, 6e4)
 
 async function loadStatic() {
   const j = async (p) => { try { const r = await fetch(p + '?v=' + Math.floor(Date.now() / 6e5)); return r.ok ? r.json() : null; } catch { return null; } };
-  const [lg, tb, tm, nw, eg, bd] = await Promise.all([
-    j('data/leagues.json'), j('data/tables.json'), j('data/teams.json'), j('data/news.json'), j('data/egy.json'), j('data/built.json'),
+  const [lg, tb, tm, nw, eg, bd, fg] = await Promise.all([
+    j('data/leagues.json'), j('data/tables.json'), j('data/teams.json'), j('data/news.json'), j('data/egy.json'), j('data/built.json'), j('data/filgoal.json'),
   ]);
   S.leagues = lg || [];
   S.tables = tb || {};
@@ -132,6 +132,43 @@ async function loadStatic() {
   S.news = nw || [];
   S.egy = eg || null;
   S.builtAt = bd?.builtAt || '';
+  S.fg = fg || null;
+}
+
+
+/* ---------- Egyptian league (FilGoal feed) ---------- */
+const EGY_LEAGUE_HINTS = ['مصري', 'مصر', 'أفريقيا', 'افريقيا'];
+function egyToday() {
+  const days = (S.fg && S.fg.days) || {};
+  const key = dayKey(new Date());
+  const list = days[key] || [];
+  return list.filter((m) => EGY_LEAGUE_HINTS.some((h) => (m.league || '').includes(h)));
+}
+function fgStatus(m) {
+  const st = (m.status || '').trim();
+  if (!st) return m.time ? `<span class="kick">${esc(m.time)}</span>` : '';
+  if (st.includes('انتهت')) return '<span class="pill ft">انتهت</span>';
+  if (st.includes('لم تبدأ') || st.includes('قريبا') || st.includes('لم تبدا')) return m.time ? `<span class="kick">${esc(m.time)}</span>` : '';
+  return `<span class="pill live">${esc(st)}</span>`;
+}
+function fgCard(m) {
+  const hasScore = (m.home_score || m.away_score) && m.status && !m.status.includes('لم تبدأ');
+  const mid = hasScore
+    ? `<span class="score">${esc(m.home_score || '0')} - ${esc(m.away_score || '0')}</span>${fgStatus(m)}`
+    : fgStatus(m);
+  return `<a class="match ${m.status && !m.status.includes('انتهت') && !m.status.includes('لم تبدأ') ? 'is-live' : ''}" href="${esc(m.url || '#')}" target="_blank" rel="noopener">
+    <div class="team">${m.home_logo ? `<img class="crest" src="${esc(m.home_logo)}" alt="" loading="lazy">` : ''}<span class="team-name">${esc(m.home)}</span></div>
+    <div class="match-mid">${mid}</div>
+    <div class="team away">${m.away_logo ? `<img class="crest" src="${esc(m.away_logo)}" alt="" loading="lazy">` : ''}<span class="team-name">${esc(m.away)}</span></div>
+  </a>`;
+}
+function egyBlock() {
+  const list = egyToday();
+  if (!list.length) return '';
+  return `<div class="league-block">
+    <div class="league-head"><span style="font-size:15px">🇪🇬</span><span>الدوري المصري</span><span class="flag">FilGoal</span></div>
+    ${list.map(fgCard).join('')}
+  </div>`;
 }
 
 /* ---------- shared components ---------- */
@@ -285,12 +322,19 @@ route(/^$|^home$/, async (view) => {
         <div class="hero-stat"><b id="hsLeagues">${S.leagues.length + 1}</b><span>دوري</span></div>
       </div>
     </section>
+    <div id="homeEgy"></div>
     <div id="homeLive"></div>
     <div id="homeToday"><div class="sec"><div class="sec-head"><h2>ماتشات النهاردة</h2></div><div class="stack">${skeletons(5)}</div></div></div>
     <div id="homeNews"></div>`;
 
-  // news first (local, instant)
+  // news + Egyptian matches first (local, instant)
   renderHomeNews();
+  const egyEl = $('#homeEgy');
+  if (egyEl) {
+    const list = egyToday();
+    egyEl.innerHTML = list.length ? `<div class="sec"><div class="sec-head"><h2>الدوري المصري النهاردة</h2><a href="#/league/egy.1">الجدول</a></div>
+      <div class="stack">${egyBlock()}</div></div>` : '';
+  }
 
   try {
     const blocks = await dayMatches(today);
@@ -470,7 +514,9 @@ function renderEgypt(view) {
     view.innerHTML += emptyBox('🇪🇬', 'جدول الدوري المصري مش متاح دلوقتي', 'جرّب تحديث الصفحة بعد شوية.');
     return;
   }
-  view.innerHTML += `<div class="card" style="overflow-x:auto">
+  const egm = egyToday();
+  if (egm.length) view.innerHTML += `<div class="sec" style="margin-top:6px"><div class="sec-head"><h2>ماتشات النهاردة</h2><span class="tiny muted">FilGoal</span></div><div class="stack">${egyBlock()}</div></div>`;
+  view.innerHTML += `<div class="sec-head"><h2>جدول الترتيب</h2></div><div class="card" style="overflow-x:auto">
     <table class="tbl">
       <thead><tr><th>#</th><th style="text-align:start">الفريق</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th><th>له</th><th>عليه</th><th>+/-</th><th>نقط</th></tr></thead>
       <tbody>${e.rows.map((r) => `<tr>
