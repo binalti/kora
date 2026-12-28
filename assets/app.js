@@ -532,6 +532,16 @@ route(/^match\/([\w.]+)\/(\d+)$/, async (view, m) => {
   show('events');
 });
 
+const EVENT_AR = {
+  'goal': 'هدف', 'own goal': 'هدف في مرماه', 'penalty - scored': 'هدف من ركلة جزاء', 'penalty': 'ركلة جزاء',
+  'yellow card': 'إنذار', 'red card': 'طرد', 'second yellow card': 'إنذار ثاني وطرد',
+  'substitution': 'تبديل', 'var': 'الفار', 'penalty - missed': 'ركلة جزاء ضائعة',
+};
+function eventAr(t = '') {
+  const k = t.toLowerCase().trim();
+  return EVENT_AR[k] || t;
+}
+
 function renderEvents(sum) {
   const evs = [];
   const keys = sum?.keyEvents || [];
@@ -546,7 +556,7 @@ function renderEvents(sum) {
     else if (type.includes('substitution')) icon = '🔁';
     else if (type.includes('penalty')) icon = '⚽';
     else continue;
-    evs.push({ clock, icon, who: players.join(' / '), what: k.type?.text || '', teamId: k.team?.id });
+    evs.push({ clock, icon, who: players.join(' / '), what: eventAr(k.type?.text || ''), teamId: k.team?.id });
   }
   if (!evs.length) {
     const det = (sum?.header?.competitions?.[0]?.details) || [];
@@ -554,7 +564,7 @@ function renderEvents(sum) {
       const t = (d.type?.text || '').toLowerCase();
       const icon = t.includes('goal') ? '⚽' : t.includes('yellow') ? '🟨' : t.includes('red') ? '🟥' : t.includes('substitution') ? '🔁' : '';
       if (!icon) continue;
-      evs.push({ clock: (d.clock?.displayValue || ''), icon, who: (d.athletesIn || []).map((a) => a.displayName).join(' / '), what: d.type?.text || '', teamId: d.team?.id });
+      evs.push({ clock: (d.clock?.displayValue || ''), icon, who: (d.athletesIn || []).map((a) => a.displayName).join(' / '), what: eventAr(d.type?.text || ''), teamId: d.team?.id });
     }
   }
   if (!evs.length) return emptyBox('⏱️', 'مفيش أحداث لسه', 'أول ما الماتش يبدأ، الأهداف والكروت هتظهر هنا.');
