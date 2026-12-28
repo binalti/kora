@@ -142,7 +142,7 @@ function matchCard(m, opts = {}) {
   const post = state === 'post';
   const hs = home.score, as = away.score;
   const scoreTxt = live || post ? `<span class="score">${arNum(hs)} - ${arNum(as)}</span>` : `<span class="score dim">${fmtTime(m.date)}</span>`;
-  const mid = live ? `${scoreTxt}<span class="pill live">${esc(m.status?.displayClock || '')}'</span>`
+  const mid = live ? `${scoreTxt}<span class="pill live">${esc(m.status?.displayClock || '')}</span>`
     : post ? `${scoreTxt}<span class="pill ft">${esc(statusAr(m.status))}</span>`
       : `${scoreTxt}`;
   const tv = (c.broadcasts || []).flatMap((b) => b.names || []).slice(0, 2);
@@ -317,7 +317,7 @@ function liveCard(m) {
   const lg = m._league || {};
   return `<a class="live-card" href="#/match/${m._slug}/${m.id}">
     <div class="lg">${lg.logo ? `<img src="${esc(lg.logo)}" alt="">` : ''}<span>${esc(lg.ar || '')}</span>
-      <span class="pill live" style="margin-inline-start:auto">${esc(m.status?.displayClock || '')}'</span></div>
+      <span class="pill live" style="margin-inline-start:auto">${esc(m.status?.displayClock || '')}</span></div>
     <div class="live-row"><span class="t">${crest(home.team)} ${esc(teamAr(home.team?.displayName || ''))}</span><span class="s">${arNum(home.score)}</span></div>
     <div class="live-row"><span class="t">${crest(away.team)} ${esc(teamAr(away.team?.displayName || ''))}</span><span class="s">${arNum(away.score)}</span></div>
   </a>`;
