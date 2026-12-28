@@ -310,7 +310,55 @@ async function buildEgypt() {
     } catch (e) { /* keep going without a crest */ }
   }
 
+  // ESPN keeps a few Egyptian clubs (continental competitions): use their real crests when available
+  const STOP = new Set(['al', 'el', 'sc', 'fc', 'club', 'sporting', 'national', 'modern']);
+  for (const r of rows) {
+    const q = encodeURIComponent(r.name || '');
+    try {
+      const s = await getJson(`https://site.web.api.espn.com/apis/search/v2?query=${q}&limit=8&type=team`, 2);
+      const groups = s.results || [];
+      const teams = [].concat(...groups.filter((g) => g.type === 'team').map((g) => g.contents || []));
+      const want = (r.name || '').toLowerCase().split(/\s+/).filter((w) => w.length >= 4 && !STOP.has(w));
+      const hit = teams.find((t) => {
+        const n = (t.displayName || t.name || '').toLowerCase();
+        return want.some((w) => n.includes(w));
+      });
+      const img = hit && (typeof hit.image === 'object' ? hit.image.default : hit.image);
+      if (img && /espncdn\.com/.test(img)) r.logo = img;
+      await new Promise((res) => setTimeout(res, 200));
+    } catch (e) { /* keep the fallback */ }
+  }
+
   return { updated: stripTags(updated), topScorer: stripTags(topScorer.replace(/\[\[([^\]|]*\|)?([^\]]*)\]\]/g, '$2')), rows };
+}
+
+async function buildScorers(leagues) {
+  const out = {};
+  for (const lg of leagues) {
+    try {
+      const doc = await getJson(`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.slug}/statistics`);
+      const stats = doc.stats || [];
+      const pick = (name) => {
+        const block = stats.find((s) => s.name === name);
+        if (!block) return [];
+        return (block.leaders || []).slice(0, 12).map((l) => {
+          const a = l.athlete || {};
+          const t = a.team || {};
+          return {
+            id: a.id || '',
+            name: a.displayName || a.shortName || '',
+            pos: (a.position || {}).abbreviation || '',
+            team: t.displayName || t.name || '',
+            team_ar: TEAM_AR[t.displayName] || '',
+            logo: (t.logos || [{}])[0].href || t.logo || '',
+            value: typeof l.value === 'number' ? l.value : (String(l.displayValue || '').match(/(\d+)\s*$/) || [])[1] || l.displayValue || '',
+          };
+        });
+      };
+      out[lg.slug] = { goals: pick('goalsLeaders'), assists: pick('assistsLeaders'), updated: new Date().toISOString() };
+    } catch (e) { log('scorers failed', lg.slug, e.message); }
+  }
+  return out;
 }
 
 async function main() {
@@ -337,6 +385,12 @@ async function main() {
     await fs.writeFile(path.join(OUT, 'news.json'), JSON.stringify(news, null, 1));
     log('news', news.length);
   } catch (e) { log('news total failure', e.message); }
+
+  try {
+    const scorers = await buildScorers(leagues);
+    await fs.writeFile(path.join(OUT, 'scorers.json'), JSON.stringify(scorers));
+    log('scorers leagues', Object.keys(scorers).length);
+  } catch (e) { log('scorers total failure', e.message); }
 
   try {
     const egy = await buildEgypt();
