@@ -510,14 +510,14 @@ async function renderTable(body, slug) {
 
 function renderEgypt(view) {
   const e = S.egy;
-  view.innerHTML = `<div class="sec-head" style="margin-top:2px"><h2>الدوري المصري</h2><span class="tiny muted">${esc(arDate(e?.updated || ''))}</span></div>`;
+  view.innerHTML = `<div class="sec-head" style="margin-top:2px"><h2>الدوري المصري</h2></div>`;
   if (!e || !e.rows?.length) {
     view.innerHTML += emptyBox('🇪🇬', 'جدول الدوري المصري مش متاح دلوقتي', 'جرّب تحديث الصفحة بعد شوية.');
     return;
   }
   const egm = egyToday();
   if (egm.length) view.innerHTML += `<div class="sec" style="margin-top:6px"><div class="sec-head"><h2>ماتشات النهاردة</h2><span class="tiny muted">FilGoal</span></div><div class="stack">${egyBlock()}</div></div>`;
-  view.innerHTML += `<div class="sec-head"><h2>جدول الترتيب</h2></div><div class="card" style="overflow-x:auto">
+  view.innerHTML += `<div class="sec-head"><h2>جدول الترتيب</h2><span class="tiny muted">آخر تحديث ${esc(arDate(e?.updated || ''))}</span></div><div class="card" style="overflow-x:auto">
     <table class="tbl">
       <thead><tr><th>#</th><th style="text-align:start">الفريق</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th><th>له</th><th>عليه</th><th>+/-</th><th>نقط</th></tr></thead>
       <tbody>${e.rows.map((r) => `<tr>
