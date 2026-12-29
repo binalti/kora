@@ -79,7 +79,7 @@
     "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/94.png",
     "away_score": "0",
     "status": "مباشر",
-    "time": "5:49",
+    "time": "",
     "url": "https://www.filgoal.com/matches/377107/مباراة-إيفرتون-مانشستر-سيتي-في-الدوري-الإنجليزي-الممتاز",
     "start": "2026-12-29T22:15:00",
     "venue": "ملعب هيل ديكسون (إنجلترا)"
@@ -94,7 +94,7 @@
     "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/1426.png",
     "away_score": "1",
     "status": "مباشر",
-    "time": "",
+    "time": "47:28",
     "url": "https://www.filgoal.com/matches/377113/مباراة-توتنام-هوتسبر-برايتون-في-الدوري-الإنجليزي-الممتاز",
     "start": "2026-12-29T21:30:00",
     "venue": "استاد توتنام هوتسبر (إنجلترا)"
@@ -104,12 +104,12 @@
     "league": "الدوري البرتغالي",
     "home": "بنفيكا",
     "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/332.png",
-    "home_score": "0",
+    "home_score": "1",
     "away": "سبورتنج لشبونة",
     "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/535.png",
-    "away_score": "0",
+    "away_score": "1",
     "status": "مباشر",
-    "time": "4:59",
+    "time": "63:0",
     "url": "https://www.filgoal.com/matches/380977/مباراة-بنفيكا-سبورتنج-لشبونة-في-الدوري-البرتغالي",
     "start": "2026-12-29T22:45:00",
     "venue": "استاد دا لوز (البرتغال)"
@@ -122,12 +122,26 @@
     "home_score": "0",
     "away": "ليدز يونايتد",
     "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/92.png",
-    "away_score": "3",
+    "away_score": "5",
     "status": "مباشر",
-    "time": "",
+    "time": "47:16",
     "url": "https://www.filgoal.com/matches/377109/مباراة-هال-سيتي-ليدز-يونايتد-في-الدوري-الإنجليزي-الممتاز",
     "start": "2026-12-29T21:30:00",
     "venue": "استاد إم كاي إم (إنجلترا)"
+   },
+   {
+    "id": "380694",
+    "league": "الدوري الإنجليزي | الدرجة الأولى",
+    "home": "ساوثامبتون",
+    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/98.png",
+    "home_score": "0",
+    "away": "وست هام يونايتد",
+    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/103.png",
+    "away_score": "0",
+    "status": "مباشر",
+    "time": "1:21",
+    "url": "https://www.filgoal.com/matches/380694/مباراة-ساوثامبتون-وست-هام-يونايتد-في-الدوري-الإنجليزي-الدرجة-الأولى",
+    "start": "2026-12-29T22:15:00"
    }
   ],
   "2026-12-30": [
