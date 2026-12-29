@@ -70,19 +70,34 @@
   ],
   "2026-12-29": [
    {
-    "id": "378461",
-    "league": "الدوري الإماراتي",
-    "home": "العين",
-    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/871.png",
-    "home_score": "2",
-    "away": "عجمان",
-    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/868.png",
+    "id": "375981",
+    "league": "الدوري المصري",
+    "home": "مودرن سبورت",
+    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/12724.png",
+    "home_score": "0",
+    "away": "المصري",
+    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/8.png",
     "away_score": "0",
     "status": "مباشر",
-    "time": "32:54",
-    "url": "https://www.filgoal.com/matches/378461/مباراة-العين-عجمان-في-الدوري-الإماراتي",
-    "start": "2026-12-29T17:45:00",
-    "venue": "استاد طحنون بن محمد (الإمارات)"
+    "time": "17:30",
+    "url": "https://www.filgoal.com/matches/375981/مباراة-مودرن-سبورت-المصري-في-الدوري-المصري",
+    "start": "2026-12-29T20:00:00",
+    "venue": "استاد السويس (مصر)"
+   },
+   {
+    "id": "375982",
+    "league": "الدوري المصري",
+    "home": "زد",
+    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/1683.png",
+    "home_score": "0",
+    "away": "سموحة",
+    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/860.png",
+    "away_score": "0",
+    "status": "مباشر",
+    "time": "17:22",
+    "url": "https://www.filgoal.com/matches/375982/مباراة-زد-سموحة-في-الدوري-المصري",
+    "start": "2026-12-29T20:00:00",
+    "venue": "استاد المقاولون العرب (مصر)"
    }
   ],
   "2026-12-30": [
