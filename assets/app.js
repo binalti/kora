@@ -1083,7 +1083,7 @@ route(/^calendar(?:\/(\d{8}))?$/, async (view, m) => {
 /* ---------- TABLES ---------- */
 route(/^tables$/, (view) => {
   const all = [EGY_LEAGUE, ...S.leagues];
-  view.innerHTML = `<div class="sec-head" style="margin-top:4px"><h2>الجداول والمسابقات</h2></div>
+  view.innerHTML = `<div class="sec-head" style="margin-top:4px"><h2>الجداول والمسابقات</h2><a href="#/stats">الإحصائيات</a></div>
     <div class="grid2">${all.map((l) => `<a class="league-card" href="#/league/${l.slug}">
       ${l.logo ? `<img src="${esc(l.logo)}" alt="" loading="lazy">` : `<span class="crest-fb" style="width:34px;height:34px;flex:0 0 34px;font-size:12px">🇪🇬</span>`}
       <span class="lc-t"><b>${esc(l.ar)}</b><span>${esc(l.country || '')}</span></span></a>`).join('')}</div>`;
@@ -1668,6 +1668,49 @@ route(/^notifs$/, (view) => {
   NOTIF.list.forEach((n) => { n.read = true; });
   saveNotifs();
   setTimeout(paintNotifBadge, 300);
+});
+
+/* ---------- STATS CENTRE ---------- */
+let statsSlug = 'eng.1';
+route(/^stats$/, async (view) => {
+  view.innerHTML = `<div class="sec-head" style="margin-top:4px"><h2>الإحصائيات</h2></div>
+    <div class="chips" id="stChips"></div>
+    <div id="stBody">${skeletons(4)}</div>`;
+  const all = [EGY_LEAGUE, ...S.leagues];
+  $('#stChips').innerHTML = all.map((l) => `<button class="chip ${statsSlug === l.slug ? 'on' : ''}" data-lg="${esc(l.slug)}">
+      ${l.logo ? `<img src="${esc(l.logo)}" alt="">` : ''}${esc(l.ar)}</button>`).join('');
+  $$('#stChips .chip').forEach((c) => c.onclick = () => { statsSlug = c.dataset.lg; go(); });
+  const body = $('#stBody');
+  if (statsSlug === 'egy.1') {
+    const e = S.egy;
+    body.innerHTML = e?.topScorer ? `<div class="card" style="padding:14px">🥇 <b>هداف الدوري المصري:</b> ${esc(e.topScorer)}</div>`
+      : emptyBox('📊', 'إحصائيات الدوري المصري مش متاحة', 'بتتحدث من المصدر بعد كل جولة.');
+    return;
+  }
+  const sc = await scorersData(statsSlug);
+  const table = (S.tables[statsSlug] && S.tables[statsSlug].groups?.[0]?.rows) || [];
+  const plRow = (r, i, unit) => `<a class="pl" href="#/player/${esc(statsSlug)}/${esc(r.id)}" style="padding:9px 4px">
+      <span class="num">${arNum(i + 1)}</span>
+      ${photoOf(r.name) ? `<img src="${esc(photoOf(r.name))}" alt="" style="width:26px;height:26px;border-radius:50%;object-fit:cover">` : `<span class="crest-fb" style="width:26px;height:26px;flex:0 0 26px;font-size:9px">${esc((playerAr(r.name) || '?').slice(0, 2))}</span>`}
+      <span style="display:grid;line-height:1.25"><b style="font-size:12.5px">${esc(playerAr(r.name))}</b>
+        <span class="tiny muted">${esc(r.team_ar || arName(r.team || ''))}</span></span>
+      <span class="pos" style="font-size:13px;font-weight:900;color:var(--accent)">${arNum(r.value)} <span style="font-size:9.5px;color:var(--muted)">${unit}</span></span>
+    </a>`;
+  const goals = (sc?.goals || []).slice(0, 10);
+  const assists = (sc?.assists || []).slice(0, 10);
+  const bestAtt = table.slice().sort((a, b) => Number(b.gf || 0) - Number(a.gf || 0)).slice(0, 3);
+  const bestDef = table.slice().sort((a, b) => Number(a.ga || 999) - Number(b.ga || 999)).slice(0, 3);
+  const teamRow = (r, unit) => `<div class="pl" style="padding:9px 4px"><span class="num">${r.logo ? `<img src="${esc(r.logo)}" alt="" style="width:20px;height:20px;object-fit:contain">` : ''}</span>
+      <span style="flex:1">${esc(r.name_ar || arName(r.name || ''))}</span>
+      <span class="pos" style="font-size:12.5px;font-weight:900;color:var(--accent)">${arNum(unit === 'له' ? r.gf : r.ga)} <span style="font-size:9.5px;color:var(--muted)">${unit}</span></span></div>`;
+  body.innerHTML = `
+    ${goals.length ? `<div class="sec-head"><h2>هدّافو البطولة</h2><span class="tiny muted">${esc(sc?.updated ? relTime(sc.updated) : '')}</span></div>
+      <div class="card" style="padding:4px 12px">${goals.map((r, i) => plRow(r, i, 'هدف')).join('')}</div>` : ''}
+    ${assists.length ? `<div class="sec-head"><h2>صنّاع الأهداف</h2></div>
+      <div class="card" style="padding:4px 12px">${assists.map((r, i) => plRow(r, i, 'صناعة')).join('')}</div>` : ''}
+    ${bestAtt.length ? `<div class="sec-head"><h2>أقوى هجوم</h2></div><div class="card" style="padding:4px 12px">${bestAtt.map((r) => teamRow(r, 'له')).join('')}</div>` : ''}
+    ${bestDef.length ? `<div class="sec-head"><h2>أقوى دفاع</h2></div><div class="card" style="padding:4px 12px">${bestDef.map((r) => teamRow(r, 'عليه')).join('')}</div>` : ''}
+    ${!goals.length && !assists.length && !bestAtt.length ? emptyBox('📊', 'الإحصائيات مش متاحة', 'جرّب بطولة تانية من فوق.') : ''}`;
 });
 
 /* ---------- SETTINGS ---------- */
