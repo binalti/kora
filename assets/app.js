@@ -1509,7 +1509,7 @@ route(/^watch$/, async (view) => {
       <a class="svc-card" href="https://shahid.mbc.net/" target="_blank" rel="noopener"><span class="svc-logo">Shahid</span><b>شاهد</b><span>محتوى رياضي رسمي</span></a>
       <a class="svc-card" href="https://www.plus.fifa.com/" target="_blank" rel="noopener"><span class="svc-logo">FIFA+</span><b>FIFA+</b><span>ملخصات ومحتوى رسمي</span></a>
     </div>
-    <div class="sec-head"><h2>ماتشات النهاردة على التليفزيون</h2></div>
+    <div class="sec-head"><h2>ماتشات النهاردة على التليفزيون</h2><a href="#/videos">فيديوهات</a></div>
     <div id="wList" class="stack">${skeletons(5)}</div>`;
   try {
     const blocks = await dayMatches(dayKey(dayOffset(0)));
@@ -1753,6 +1753,35 @@ route(/^archive$/, async (view) => {
   }
 });
 
+/* ---------- VIDEOS ---------- */
+const YT = 'https://www.youtube.com/results?search_query=';
+route(/^videos$/, (view) => {
+  const cats = [
+    { t: 'ملخصات الماتشات', q: 'ملخص ماتش اليوم كورة', ic: '🎬' },
+    { t: 'أهداف اليوم', q: 'اهداف اليوم كورة', ic: '⚽' },
+    { t: 'دوري أبطال أوروبا', q: 'ملخصات دوري أبطال أوروبا', ic: '🏆' },
+    { t: 'الدوري المصري', q: 'ملخصات الدوري المصري', ic: '🇪🇬' },
+    { t: 'مؤتمرات صحفية', q: 'مؤتمر صحفي مدرب كورة', ic: '🎤' },
+    { t: 'تحليلات رياضية', q: 'تحليل كورة', ic: '📊' },
+  ];
+  const channels = [
+    { n: 'beIN SPORTS', d: 'القناة الرسمية على يوتيوب', u: 'https://www.youtube.com/@beINSPORTS' },
+    { n: 'قناة الأهلي', d: 'القناة الرسمية للنادي الأهلي', u: 'https://www.youtube.com/@AlAhlySC' },
+    { n: 'قناة الزمالك', d: 'القناة الرسمية لنادي الزمالك', u: 'https://www.youtube.com/@ZamalekSC' },
+    { n: 'FIFA', d: 'القناة الرسمية للفيفا', u: 'https://www.youtube.com/@FIFA' },
+    { n: 'UEFA', d: 'القناة الرسمية للاتحاد الأوروبي', u: 'https://www.youtube.com/@UEFA' },
+    { n: 'الدوري الإنجليزي', d: 'القناة الرسمية للبريميرليغ', u: 'https://www.youtube.com/@premierleague' },
+  ];
+  view.innerHTML = `<div class="sec-head" style="margin-top:4px"><h2>الفيديوهات</h2></div>
+    <div class="notice" style="margin-bottom:12px">✅ <span>روابط لمصادر رسمية بس. التطبيق مش بيستضيف فيديوهات ولا بينشر محتوى مقرصن.</span></div>
+    <div class="grid2" style="margin-bottom:14px">${cats.map((c) => `<a class="league-card" href="${YT}${encodeURIComponent(c.q)}" target="_blank" rel="noopener">
+      <span class="crest-fb" style="width:34px;height:34px;flex:0 0 34px;font-size:16px">${c.ic}</span>
+      <span class="lc-t"><b>${esc(c.t)}</b><span>على يوتيوب</span></span></a>`).join('')}</div>
+    <div class="sec-head"><h2>قنوات رسمية</h2></div>
+    <div class="svc">${channels.map((s) => `<a class="svc-card" href="${esc(s.u)}" target="_blank" rel="noopener">
+      <span class="svc-logo">▶</span><b>${esc(s.n)}</b><span>${esc(s.d)}</span></a>`).join('')}</div>`;
+});
+
 /* ---------- SETTINGS ---------- */
 route(/^settings$/, (view) => {
   const themeOn = S.theme === 'light';
@@ -1763,6 +1792,7 @@ route(/^settings$/, (view) => {
       <div class="switch ${notifPref('goal') ? 'on' : ''}" id="npGoal"><i></i></div></div>
     <div class="row"><div class="r-t"><b>إشعارات الماتشات</b><span>قبل بداية الماتش اللي ظبطتله تنبيه</span></div>
       <div class="switch ${notifPref('kickoff') ? 'on' : ''}" id="npKick"><i></i></div></div>
+    <div class="row"><div class="r-t"><b>الفيديوهات</b><span>ملخصات وأهداف من قنوات رسمية</span></div><a class="btn" href="#/videos">افتح</a></div>
     <div class="row"><div class="r-t"><b>أرشيف المواسم</b><span>ترتيب المواسم اللي فاتت</span></div><a class="btn" href="#/archive">افتح</a></div>
     <div class="row"><div class="r-t"><b>الإحصائيات</b><span>هدافين وصنّاع وأقوى هجوم ودفاع</span></div><a class="btn" href="#/stats">افتح</a></div>
     <div class="row"><div class="r-t"><b>المفضلة</b><span>${S.favs.length} فريق متابع</span></div><a class="btn" href="#/favs">افتح</a></div>
