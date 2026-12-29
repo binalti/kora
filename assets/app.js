@@ -100,8 +100,11 @@ function teamAr(name) { return arName(name); }
 function playerAr(name) {
   if (!name) return '';
   if (AR.players && AR.players[name]) return AR.players[name].replace(/\s*\([^)]*\)\s*$/, '');
-  if (/[\u0600-\u06FF]/.test(name)) return name;
-  return translit(name) || name;
+  if (/[\u0600-\u06FF]/.test(name) && !/[A-Za-z]/.test(name)) return name;
+  const words = String(name).split(/\s+/).map((w) => translit(w) || '');
+  let out = words.join(' ').trim();
+  if (!out || /[A-Za-z]/.test(out)) out = out.replace(/[A-Za-z]/g, '').trim();
+  return out || name;
 }
 function leagueAr(name) {
   if (!name) return '';
