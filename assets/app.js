@@ -323,15 +323,9 @@ window.addEventListener('hashchange', go);
 route(/^$|^home$/, async (view) => {
   const today = dayKey(dayOffset(0));
   view.innerHTML = `
-    <section class="hero">
-      <div class="hero-top">
-        <div class="hero-brand">
-          <img class="hero-mark" src="assets/logo.svg" alt="">
-          <div>
-            <div class="hero-kicker">COSTALIKA KORA</div>
-            <h1 class="hero-title">كوستاليكا كورة</h1>
-          </div>
-        </div>
+    <section class="hero hero-cover">
+      <div class="hero-shot">
+        <img src="assets/banner.jpg" alt="كوستاليكا كورة — COSTALIKA KORA" width="1600" height="900" fetchpriority="high">
       </div>
       <p class="hero-sub">كل ماتشات النهاردة، النتايج لحظة بلحظة، الجداول، والأخبار… في مكان واحد.</p>
       <div class="hero-stats">
