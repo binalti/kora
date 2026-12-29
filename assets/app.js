@@ -1553,15 +1553,32 @@ route(/^favs$/, async (view) => {
 /* ---------- SEARCH ---------- */
 route(/^search$/, (view) => {
   view.innerHTML = `<div class="searchbar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <input id="q" placeholder="دوّر على فريق…" autocomplete="off"></div>
-    <div class="card" id="srList"></div>`;
+      <input id="q" placeholder="دوّر على فريق أو بطولة أو خبر…" autocomplete="off"></div>
+    <div id="srOut"></div>`;
   const paint = (q = '') => {
-    const query = q.trim();
-    const list = !query ? S.teams.slice(0, 30) : S.teams.filter((t) => (t.name + ' ' + (t.name_ar || '')).toLowerCase().includes(query.toLowerCase())).slice(0, 40);
-    $('#srList').innerHTML = list.length ? list.map((t) => `<a class="sr-item" href="#/team/${t.slug}/${t.id}">
-      ${t.logo ? `<img src="${esc(t.logo)}" alt="" loading="lazy">` : ''}
-      <div><b>${esc(arName(t.name))}</b><br><span>${esc(leagueAr((S.leagues.find((l) => l.slug === t.slug) || {}).ar || ''))}</span></div></a>`).join('')
-      : `<div class="empty"><b>مفيش نتايج</b><span>جرّب اسم تاني بالعربي أو بالإنجليزي.</span></div>`;
+    const query = q.trim().toLowerCase();
+    const out = $('#srOut');
+    if (!query) {
+      out.innerHTML = `<div class="card" id="srList">${S.teams.slice(0, 24).map((t) => `<a class="sr-item" href="#/team/${esc(t.slug)}/${esc(t.id)}">
+        ${t.logo ? `<img src="${esc(t.logo)}" alt="" loading="lazy">` : ''}
+        <div><b>${esc(arName(t.name))}</b><br><span>${esc(leagueAr((S.leagues.find((l) => l.slug === t.slug) || {}).ar || ''))}</span></div></a>`).join('')}</div>`;
+      return;
+    }
+    const teams = S.teams.filter((t) => `${t.name} ${t.name_ar || ''} ${arName(t.name)}`.toLowerCase().includes(query)).slice(0, 12);
+    const leagues = [...S.leagues, EGY_LEAGUE].filter((l) => `${l.ar || ''} ${l.slug}`.toLowerCase().includes(query)).slice(0, 6);
+    const news = (S.news || []).filter((n) => `${n.title} ${n.summary || ''}`.toLowerCase().includes(query)).slice(0, 8);
+    const block = (title, html) => html ? `<div class="sec-head"><h2>${title}</h2></div>${html}` : '';
+    const teamHtml = teams.length ? `<div class="card">${teams.map((t) => `<a class="sr-item" href="#/team/${esc(t.slug)}/${esc(t.id)}">
+        ${t.logo ? `<img src="${esc(t.logo)}" alt="" loading="lazy">` : ''}
+        <div><b>${esc(arName(t.name))}</b><br><span>${esc(leagueAr((S.leagues.find((l) => l.slug === t.slug) || {}).ar || ''))}</span></div></a>`).join('')}</div>` : '';
+    const lgHtml = leagues.length ? `<div class="card">${leagues.map((l) => `<a class="sr-item" href="#/league/${esc(l.slug)}">
+        ${l.logo ? `<img src="${esc(l.logo)}" alt="" loading="lazy">` : '<span class="crest-fb">🏆</span>'}
+        <div><b>${esc(l.ar)}</b><br><span>${esc(l.country || 'بطولة')}</span></div></a>`).join('')}</div>` : '';
+    const newsHtml = news.length ? `<div class="card">${news.map((n) => `<a class="sr-item" href="${esc(n.link)}" target="_blank" rel="noopener">
+        <div><b>${esc(n.title)}</b><br><span>${esc(n.source)} · ${esc(relTime(n.date))}</span></div></a>`).join('')}</div>` : '';
+    const any = teams.length || leagues.length || news.length;
+    out.innerHTML = any ? block('أندية', teamHtml) + block('بطولات', lgHtml) + block('أخبار', newsHtml)
+      : `<div class="empty"><b>مفيش نتايج</b><span>جرّب اسم تاني — عربي أو إنجليزي.</span></div>`;
   };
   paint();
   $('#q').oninput = (e) => paint(e.target.value);
@@ -1581,6 +1598,10 @@ route(/^team\/([\w.]+)\/(\d+)$/, async (view, m) => {
       </div>
       <div style="margin-top:14px"><button class="btn ${isFav(t.id) ? 'primary' : ''}" id="tFav">${isFav(t.id) ? '⭐ متابع' : '⭐ تابع الفريق'}</button></div>
     </div>
+    <div class="sec-head"><h2>مركز الفريق في الجدول</h2></div>
+    <div id="tPos" class="card" style="padding:12px"><div class="tiny muted">بيتحمّل…</div></div>
+    <div class="sec-head"><h2>آخر أخبار النادي</h2></div>
+    <div id="tNews" class="stack"></div>
     <div class="sec-head"><h2>ماتشات الفريق</h2></div>
     <div id="tMatches" class="stack">${skeletons(3)}</div>
     <div class="sec-head"><h2>قائمة اللاعبين</h2></div>
@@ -1588,6 +1609,39 @@ route(/^team\/([\w.]+)\/(\d+)$/, async (view, m) => {
   </div>`;
   $('#tFav').onclick = () => { toggleFav({ id: t.id, displayName: t.name }, slug); go(); };
   loadSquad(slug, id);
+  // league position
+  (async () => {
+    const box = $('#tPos');
+    let rows = (S.tables[slug] && S.tables[slug].groups?.[0]?.rows) || null;
+    if (!rows) {
+      try {
+        const doc = await standingsApi(slug);
+        const kids = doc.children || [];
+        const entries = kids.length ? (kids[0].standings || {}).entries || [] : (doc.standings || {}).entries || [];
+        rows = entries.map((e) => { const st = {}; (e.stats || []).forEach((x) => st[x.name] = x.value); return { id: e.team?.id, name: e.team?.displayName, rank: st.rank, pts: st.points, played: st.gamesPlayed, win: st.wins, draw: st.ties, loss: st.losses }; });
+      } catch { rows = null; }
+    }
+    if (!box) return;
+    const row = (rows || []).find((r) => String(r.id) === String(id));
+    if (!row) { box.innerHTML = '<div class="tiny muted">الترتيب مش متاح دلوقتي</div>'; return; }
+    box.innerHTML = `<div style="display:flex;align-items:center;gap:14px">
+      <div style="font-size:26px;font-weight:900;color:var(--accent)">${arNum(row.rank)}</div>
+      <div style="display:grid;gap:2px">
+        <b style="font-size:13px">المركز ${arNum(row.rank)} · ${arNum(row.pts)} نقطة</b>
+        <span class="tiny muted">${arNum(row.played)} ماتش · ${arNum(row.win)} ف · ${arNum(row.draw)} ت · ${arNum(row.loss)} خ</span>
+      </div>
+      <a class="btn" style="margin-inline-start:auto" href="#/league/${esc(slug)}">الجدول</a>
+    </div>`;
+  })();
+  // club news
+  (() => {
+    const el = $('#tNews');
+    if (!el) return;
+    const names = [t.name_ar, arName(t.name), (t.name || '').split(' ')[0]].filter(Boolean);
+    const list = (S.news || []).filter((n) => names.some((x) => x && (n.title + ' ' + (n.summary || '')).includes(x))).slice(0, 5);
+    el.innerHTML = list.length ? `<div class="stack">${list.map((n) => newsItem(n)).join('')}</div>`
+      : '<div class="tiny muted" style="margin:0 2px">مفيش أخبار عن الفريق ده دلوقتي.</div>';
+  })();
   try {
     const d = await api(`${ESPN}/${slug}/teams/${id}/schedule`, 3e5);
     const evs = (d.events || []).slice(0, 12);
