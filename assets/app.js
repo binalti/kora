@@ -492,7 +492,7 @@ function calApply(ymd) {
   if (!hit || hit.n === null || hit.n === undefined) { c.hidden = true; el.classList.remove('none', 'has'); return; }
   el.classList.toggle('has', hit.n > 0);
   el.classList.toggle('none', hit.n === 0);
-  c.textContent = hit.n > 99 ? '99+' : hit.n;
+  c.textContent = hit.n;
   c.hidden = hit.n === 0;
 }
 let calRun = 0;
