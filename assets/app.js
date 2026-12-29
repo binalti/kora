@@ -1330,20 +1330,73 @@ function renderEvents(sum) {
     <span class="ic">${e.icon}</span></div>`).join('')}</div>`;
 }
 
+function playerChip(p, team, side) {
+  const name = playerAr(p.athlete?.displayName || '');
+  const short = name.split(' ').slice(-1)[0] || name;
+  const initials = name.split(' ').map((w) => w[0]).slice(0, 2).join('');
+  return `<div class="pchip ${side}">
+    <div class="pav"><span class="pini">${esc(initials)}</span><b class="pnum">${arNum(p.jersey || '')}</b></div>
+    <span class="pname">${esc(short)}</span>
+  </div>`;
+}
+
+function pitchSide(r, side) {
+  const team = r.team || {};
+  const roster = (r.roster || []).filter((p) => p.starter);
+  if (!roster.length) return '';
+  const form = String(r.formation || '').trim();
+  const lines = form.split('-').map((n) => parseInt(n, 10)).filter((n) => n > 0);
+  const ordered = roster.slice().sort((a, b) => Number(a.formationPlace || 99) - Number(b.formationPlace || 99));
+  const rows = [];
+  if (!lines.length) {
+    rows.push(ordered.slice(0, 1));
+    const rest = ordered.slice(1);
+    const per = Math.ceil(rest.length / 3) || 1;
+    for (let i = 0; i < rest.length; i += per) rows.push(rest.slice(i, i + per));
+  } else {
+    rows.push(ordered.slice(0, 1));
+    let i = 1;
+    for (const n of lines) { rows.push(ordered.slice(i, i + n)); i += n; }
+  }
+  const html = rows.filter((r2) => r2.length).map((r2) => `<div class="prow">${r2.map((p) => playerChip(p, team, side)).join('')}</div>`).join('');
+  return { html: side === 'away' ? html.split('</div><div class="prow">').reverse().join('</div><div class="prow">') : html, team, form };
+}
+
 function renderLineups(sum) {
   const rosters = sum?.rosters || [];
   if (!rosters.length) return emptyBox('👕', 'التشكيل لسه مش منزل', 'بيتنزل عادة قبل الماتش بحوالي ساعة.');
-  return `<div class="lineup">${rosters.map((r) => {
-    const starters = (r.roster || []).filter((p) => p.starter);
-    const bench = (r.roster || []).filter((p) => !p.starter);
-    const team = r.team || {};
-    const pl = (p) => `<div class="pl"><span class="num">${arNum(p.jersey || '')}</span><span>${esc(playerAr(p.athlete?.displayName || ''))}</span><span class="pos">${esc(p.position?.abbreviation || '')}</span></div>`;
-    return `<div class="lineup-side">
-      <h4>${crest(team)} ${esc(teamAr(team.displayName || ''))} ${r.formation ? `<span class="tiny muted">${esc(r.formation)}</span>` : ''}</h4>
-      ${starters.map(pl).join('') || '<div class="tiny muted">مفيش بيانات</div>'}
-      ${bench.length ? `<div class="tiny muted" style="margin:10px 0 4px">البدلاء</div>${bench.map(pl).join('')}` : ''}
+  const comp = sum?.header?.competitions?.[0] || {};
+  const comps = comp.competitors || [];
+  const hId = (comps.find((c) => c.homeAway === 'home') || {}).team?.id;
+  const homeR = rosters.find((r) => String(r.team?.id) === String(hId)) || rosters[0];
+  const awayR = rosters.find((r) => r !== homeR) || rosters[1] || rosters[0];
+  const hSide = pitchSide(homeR, 'home');
+  const aSide = pitchSide(awayR, 'away');
+  const head = (r, side) => `<div class="pthead ${side}">
+      ${crest(r.team)}<b>${esc(teamAr(r.team?.displayName || ''))}</b>
+      ${r.formation ? `<span class="pf">${esc(arDigits(String(r.formation).split('').join('')))}</span>` : ''}
     </div>`;
-  }).join('')}</div>`;
+  const bench = (r) => {
+    const list = (r.roster || []).filter((p) => !p.starter);
+    if (!list.length) return '';
+    return `<div class="bench">
+      <h4>بدلاء ${esc(teamAr(r.team?.displayName || ''))} <span class="tiny muted">${arNum(list.length)}</span></h4>
+      ${list.map((p) => `<div class="brow"><span class="bnum">${arNum(p.jersey || '')}</span>
+        <span class="bname">${esc(playerAr(p.athlete?.displayName || ''))}</span>
+        <span class="bpos">${esc(arPos(p.position?.name || p.position?.abbreviation || ''))}</span></div>`).join('')}
+    </div>`;
+  };
+  return `<div class="pitchwrap">
+    ${hSide ? `<div class="pitch">
+      <div class="pitch-top">${head(homeR, 'home')}</div>
+      <div class="pitch-field">${hSide.html}</div>
+    </div>` : ''}
+    ${aSide ? `<div class="pitch pitch-away">
+      <div class="pitch-field">${aSide.html}</div>
+      <div class="pitch-top">${head(awayR, 'away')}</div>
+    </div>` : ''}
+  </div>
+  <div class="stack" style="margin-top:12px">${bench(homeR)}${bench(awayR)}</div>`;
 }
 
 const STAT_AR = {
