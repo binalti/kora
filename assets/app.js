@@ -1713,6 +1713,46 @@ route(/^stats$/, async (view) => {
     ${!goals.length && !assists.length && !bestAtt.length ? emptyBox('📊', 'الإحصائيات مش متاحة', 'جرّب بطولة تانية من فوق.') : ''}`;
 });
 
+/* ---------- ARCHIVE ---------- */
+let arcSlug = 'eng.1';
+let arcSeason = new Date().getFullYear() - 1;
+route(/^archive$/, async (view) => {
+  view.innerHTML = `<div class="sec-head" style="margin-top:4px"><h2>أرشيف المواسم</h2></div>
+    <div class="chips" id="arcChips"></div>
+    <div class="chips" id="arcYears"></div>
+    <div id="arcBody">${skeletons(5)}</div>`;
+  $('#arcChips').innerHTML = S.leagues.map((l) => `<button class="chip ${arcSlug === l.slug ? 'on' : ''}" data-lg="${esc(l.slug)}">
+      ${l.logo ? `<img src="${esc(l.logo)}" alt="">` : ''}${esc(l.ar)}</button>`).join('');
+  const nowY = new Date().getFullYear();
+  $('#arcYears').innerHTML = Array.from({ length: 8 }, (_, i) => nowY - 1 - i).map((y) =>
+    `<button class="chip ${arcSeason === y ? 'on' : ''}" data-y="${y}">${arNum(y)}-${arNum(String(y + 1).slice(2))}</button>`).join('');
+  $$('#arcChips .chip').forEach((c) => c.onclick = () => { arcSlug = c.dataset.lg; go(); });
+  $$('#arcYears .chip').forEach((c) => c.onclick = () => { arcSeason = Number(c.dataset.y); go(); });
+  const body = $('#arcBody');
+  try {
+    const doc = await api(`https://site.api.espn.com/apis/v2/sports/soccer/${arcSlug}/standings?season=${arcSeason}`, 6e5);
+    const kids = doc.children || [];
+    const entries = kids.length ? (kids[0].standings || {}).entries || [] : (doc.standings || {}).entries || [];
+    if (!entries.length) throw new Error('empty');
+    const rows = entries.map((e) => {
+      const st = {}; (e.stats || []).forEach((x) => st[x.name] = x.value);
+      const t = e.team || {};
+      return { rank: st.rank, name: t.displayName, logo: (t.logos || [])[0]?.href, pts: st.points, played: st.gamesPlayed, w: st.wins, d: st.ties, l: st.losses, gf: st.pointsFor, ga: st.pointsAgainst };
+    }).sort((a, b) => Number(a.rank || 99) - Number(b.rank || 99));
+    const lg = S.leagues.find((l) => l.slug === arcSlug) || {};
+    body.innerHTML = `<div class="sec-head"><h2>${esc(lg.ar || '')} · موسم ${arNum(arcSeason)}-${arNum(String(arcSeason + 1).slice(2))}</h2></div>
+      <div class="card" style="overflow-x:auto"><table class="tbl">
+      <thead><tr><th>#</th><th style="text-align:start">الفريق</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th><th>له</th><th>عليه</th><th>نقط</th></tr></thead>
+      <tbody>${rows.map((r) => `<tr>
+        <td><span class="rank-badge rank-${r.rank}">${arNum(r.rank)}</span></td>
+        <td><div class="tm">${r.logo ? `<img src="${esc(r.logo)}" alt="" loading="lazy">` : ''}<span>${esc(arName(r.name || ''))}</span></div></td>
+        <td>${arNum(r.played)}</td><td>${arNum(r.w)}</td><td>${arNum(r.d)}</td><td>${arNum(r.l)}</td>
+        <td>${arNum(r.gf)}</td><td>${arNum(r.ga)}</td><td class="pts">${arNum(r.pts)}</td></tr>`).join('')}</tbody></table></div>`;
+  } catch {
+    body.innerHTML = emptyBox('🗂️', 'الأرشيف مش متاح للموسم ده', 'جرّب موسم أو بطولة تانية.');
+  }
+});
+
 /* ---------- SETTINGS ---------- */
 route(/^settings$/, (view) => {
   const themeOn = S.theme === 'light';
@@ -1723,6 +1763,8 @@ route(/^settings$/, (view) => {
       <div class="switch ${notifPref('goal') ? 'on' : ''}" id="npGoal"><i></i></div></div>
     <div class="row"><div class="r-t"><b>إشعارات الماتشات</b><span>قبل بداية الماتش اللي ظبطتله تنبيه</span></div>
       <div class="switch ${notifPref('kickoff') ? 'on' : ''}" id="npKick"><i></i></div></div>
+    <div class="row"><div class="r-t"><b>أرشيف المواسم</b><span>ترتيب المواسم اللي فاتت</span></div><a class="btn" href="#/archive">افتح</a></div>
+    <div class="row"><div class="r-t"><b>الإحصائيات</b><span>هدافين وصنّاع وأقوى هجوم ودفاع</span></div><a class="btn" href="#/stats">افتح</a></div>
     <div class="row"><div class="r-t"><b>المفضلة</b><span>${S.favs.length} فريق متابع</span></div><a class="btn" href="#/favs">افتح</a></div>
     <div class="row"><div class="r-t"><b>تحديث البيانات</b><span>امسح الكاش وحدّث النتايج والأخبار</span></div><button class="btn" id="btnClear">تحديث</button></div>
     <div class="row"><div class="r-t"><b>عن التطبيق</b><span>كوستاليكا كورة — ماتشات، نتايج، جداول وأخبار. بيانات الماتشات من ESPN، الأخبار من مصادر عربية رسمية، وجدول الدوري المصري من ويكيبيديا.</span></div></div>
