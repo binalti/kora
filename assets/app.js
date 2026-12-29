@@ -805,7 +805,8 @@ function calWireRows(root) {
   $$('.mrow', root).forEach((row) => {
     const id = row.dataset.mid, slug = row.dataset.slug;
     const find = () => {
-      const blocks = calDays.get(calState.sel) || [];
+      const st = calDays.get(calState.sel);
+      const blocks = (st && st.blocks) || [];
       for (const b of blocks) for (const e of b.events) if (String(e.id) === String(id)) return { m: e, slug: b.slug, league: b.league };
       return null;
     };
