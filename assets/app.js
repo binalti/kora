@@ -99,7 +99,7 @@ function arName(name) {
 function teamAr(name) { return arName(name); }
 function playerAr(name) {
   if (!name) return '';
-  if (AR.players && AR.players[name]) return AR.players[name];
+  if (AR.players && AR.players[name]) return AR.players[name].replace(/\s*\([^)]*\)\s*$/, '');
   if (/[\u0600-\u06FF]/.test(name)) return name;
   return translit(name) || name;
 }
