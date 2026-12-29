@@ -588,6 +588,30 @@ async function calLoadTeam(team) {
   calTeam.loading = false;
 }
 
+/* ---------- notifications ---------- */
+const NOTIF = { list: JSON.parse(localStorage.getItem('ck_notifs') || '[]') };
+const saveNotifs = () => localStorage.setItem('ck_notifs', JSON.stringify(NOTIF.list.slice(0, 60)));
+const notifPref = (k) => localStorage.getItem('ck_np_' + k) !== '0';
+function pushNotif(kind, title, body, href) {
+  if (!notifPref(kind)) return;
+  const rec = { id: 'n' + Date.now() + Math.random().toString(36).slice(2, 6), t: Date.now(), kind, title, body, href: href || '', read: false };
+  NOTIF.list.unshift(rec);
+  saveNotifs();
+  toast(title);
+  if (S.notify && 'Notification' in window && Notification.permission === 'granted') {
+    try { new Notification(title, { body, icon: 'assets/icon-192.png' }); } catch { }
+  }
+  paintNotifBadge();
+}
+const notifUnread = () => NOTIF.list.filter((n) => !n.read).length;
+function paintNotifBadge() {
+  const b = $('#notifBadge');
+  if (!b) return;
+  const n = notifUnread();
+  b.textContent = n ? arNum(n > 9 ? '9+' : n) : '';
+  b.hidden = !n;
+}
+
 /* ---------- reminders + saved matches ---------- */
 const REM = { list: JSON.parse(localStorage.getItem('ck_rem') || '[]') };
 const SAVED = { list: JSON.parse(localStorage.getItem('ck_saved') || '[]') };
@@ -686,7 +710,7 @@ function checkReminders() {
     const fireAt = new Date(r.kick).getTime() - (r.lead || 15) * 60000;
     if (now >= fireAt && now < fireAt + 10 * 60000) {
       r.fired = true; changed = true;
-      notifyGoal(`⏰ ${r.home} × ${r.away}`, `الماتش بعد ${r.lead || 15} دقيقة — ${fmtTime(r.kick)}`);
+      pushNotif('kickoff', `⏰ ${r.home} × ${r.away}`, `الماتش بعد ${arNum(r.lead || 15)} دقيقة — ${fmtTime(r.kick)}`, `#/match/${r.slug}/${r.id}`);
     }
   }
   if (changed) saveRem();
@@ -1574,6 +1598,24 @@ route(/^team\/([\w.]+)\/(\d+)$/, async (view, m) => {
   }
 });
 
+/* ---------- NOTIFICATIONS SCREEN ---------- */
+route(/^notifs$/, (view) => {
+  const list = NOTIF.list;
+  view.innerHTML = `<div class="sec-head" style="margin-top:4px"><h2>الإشعارات</h2>
+      ${list.length ? '<button class="btn" id="nfClear" style="padding:7px 12px">مسح الكل</button>' : ''}</div>
+    <div class="notice" style="margin-bottom:12px">🔔 <span>تنبيهات الأهداف والمواعيد بتوصلك هنا، وبتظهر كإشعار على الموبايل لما تسمح بيه من الإعدادات.</span></div>
+    ${list.length ? `<div class="stack">${list.map((n) => `<a class="notif ${n.read ? '' : 'unread'}" href="${esc(n.href || '#/')}">
+        <span class="n-ic">${n.kind === 'goal' ? '⚽' : n.kind === 'kickoff' ? '⏰' : n.kind === 'full' ? '🏁' : '📰'}</span>
+        <span class="n-body"><b>${esc(n.title)}</b><span>${esc(n.body)}</span><i>${esc(relTime(new Date(n.t).toISOString()))}</i></span>
+      </a>`).join('')}</div>`
+      : emptyBox('🔔', 'مفيش إشعارات لسه', 'أول ما فريقك يسجل أو يبدأ ماتش، هيظهر هنا.')}`;
+  const clr = $('#nfClear');
+  if (clr) clr.onclick = () => { NOTIF.list = []; saveNotifs(); paintNotifBadge(); go(); };
+  NOTIF.list.forEach((n) => { n.read = true; });
+  saveNotifs();
+  setTimeout(paintNotifBadge, 300);
+});
+
 /* ---------- SETTINGS ---------- */
 route(/^settings$/, (view) => {
   const themeOn = S.theme === 'light';
@@ -1582,11 +1624,23 @@ route(/^settings$/, (view) => {
       <div class="switch ${themeOn ? 'on' : ''}" id="swTheme"><i></i></div></div>
     <div class="row"><div class="r-t"><b>تنبيهات الأهداف</b><span>إشعار على الموبايل لما فريقك يسجل (بيشتغل والتطبيق مفتوح)</span></div>
       <div class="switch ${S.notify ? 'on' : ''}" id="swNotify"><i></i></div></div>
+    <div class="row"><div class="r-t"><b>إشعارات الأهداف</b><span>لما فريق من المفضلة يسجل</span></div>
+      <div class="switch ${notifPref('goal') ? 'on' : ''}" id="npGoal"><i></i></div></div>
+    <div class="row"><div class="r-t"><b>إشعارات الماتشات</b><span>قبل بداية الماتش اللي ظبطتله تنبيه</span></div>
+      <div class="switch ${notifPref('kickoff') ? 'on' : ''}" id="npKick"><i></i></div></div>
     <div class="row"><div class="r-t"><b>المفضلة</b><span>${S.favs.length} فريق متابع</span></div><a class="btn" href="#/favs">افتح</a></div>
     <div class="row"><div class="r-t"><b>تحديث البيانات</b><span>امسح الكاش وحدّث النتايج والأخبار</span></div><button class="btn" id="btnClear">تحديث</button></div>
     <div class="row"><div class="r-t"><b>عن التطبيق</b><span>كوستاليكا كورة — ماتشات، نتايج، جداول وأخبار. بيانات الماتشات من ESPN، الأخبار من مصادر عربية رسمية، وجدول الدوري المصري من ويكيبيديا.</span></div></div>
     <div class="notice" style="margin-top:12px">📱 <span>التطبيق بيشتغل من المتصفح مباشرة ومن غير تسجيل دخول. إشعارات الموبايل الحقيقية (وانت بره التطبيق) بتحتاج نسخة APK.</span></div>
     <div class="tiny muted" style="text-align:center;margin-top:16px">COSTALIKA KORA · الإصدار 1.0</div>`;
+  const flip = (key, el) => {
+    const cur = notifPref(key);
+    localStorage.setItem('ck_np_' + key, cur ? '0' : '1');
+    el.classList.toggle('on', !cur);
+    toast(!cur ? 'التنبيهات اتفعلت' : 'التنبيهات اتقفلت');
+  };
+  $('#npGoal').onclick = (e) => flip('goal', e.currentTarget);
+  $('#npKick').onclick = (e) => flip('kickoff', e.currentTarget);
   $('#swTheme').onclick = () => { S.theme = S.theme === 'light' ? 'dark' : 'light'; localStorage.setItem('ck_theme', S.theme); applyTheme(); go(); };
   $('#swNotify').onclick = async () => {
     if (!('Notification' in window)) return toast('المتصفح مش بيدعم الإشعارات');
@@ -1759,8 +1813,9 @@ async function watchScores() {
         const fav = cs.find((c) => S.favs.some((f) => String(f.id) === String(c.team?.id)));
         if (fav) {
           const other = cs.find((c) => c !== fav);
-          notifyGoal(`⚽ هدف في ماتش ${teamAr(fav.team?.displayName || '')}`,
-            `${teamAr(fav.team?.displayName || '')} ${fav.score} - ${other?.score} ${teamAr(other?.team?.displayName || '')}`);
+          pushNotif('goal', `⚽ هدف في ماتش ${teamAr(fav.team?.displayName || '')}`,
+            `${teamAr(fav.team?.displayName || '')} ${arNum(fav.score)} - ${arNum(other?.score)} ${teamAr(other?.team?.displayName || '')}`,
+            `#/match/${fav.slug || ''}/${e.id}`);
         }
       }
       S.scores.set(e.id, line);
@@ -1786,10 +1841,12 @@ async function boot() {
   setInterval(watchScores, 45000);
   setInterval(checkReminders, 30000);
   checkReminders();
+  paintNotifBadge();
   watchScores();
 }
 $('#btnTheme').onclick = () => { S.theme = S.theme === 'light' ? 'dark' : 'light'; localStorage.setItem('ck_theme', S.theme); applyTheme(); };
 $('#btnSearch').onclick = () => { location.hash = '#/search'; };
+$('#btnNotifs').onclick = () => { location.hash = '#/notifs'; };
 $('#tabbar').addEventListener('click', (e) => {
   const a = e.target.closest('a'); if (!a) return;
   if (a.dataset.tab === 'home') matchState = { day: 0, league: 'all' };
