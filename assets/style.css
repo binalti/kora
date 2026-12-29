@@ -375,10 +375,10 @@ html[data-theme="light"] .md-team img{filter:none}
 .cal-nav svg{width:17px;height:17px;fill:none;stroke:var(--txt2);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .cal-jump{margin-inline-start:auto;padding:8px 12px;border-radius:11px;font-size:12px;font-weight:800;
   color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line)}
-.cal-week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:6px}
+.cal-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-bottom:6px}
 .cal-week span{text-align:center;font-size:10px;font-weight:800;color:var(--muted)}
-.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
-.cal-cell{position:relative;aspect-ratio:1/.98;border-radius:12px;background:var(--card);border:1px solid transparent;
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal-cell{position:relative;min-width:0;height:46px;border-radius:12px;background:var(--card);border:1px solid transparent;
   display:grid;place-content:center;gap:0;line-height:1.1;transition:.16s}
 .cal-cell b{font-size:14px;font-weight:800;color:var(--txt)}
 .cal-cell .c{font-style:normal;font-size:9px;font-weight:800;color:var(--accent);margin-top:1px;letter-spacing:-.3px}
