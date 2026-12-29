@@ -544,3 +544,17 @@ html[data-theme="light"] .md-team img{filter:none}
 .n-body b{font-size:12.5px;font-weight:800}
 .n-body span{font-size:11px;color:var(--txt2);line-height:1.35}
 .n-body i{font-style:normal;font-size:9.5px;color:var(--muted)}
+
+/* compare */
+.cmp-pick{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.sel{flex:1;min-width:0;background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:11px 10px;font-family:inherit;font-size:12.5px;font-weight:800}
+.cmp-pick .vs{font-size:13px;color:var(--muted);font-weight:900}
+.cmp-head{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.cmp-t{display:grid;justify-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 8px}
+.cmp-t img{width:38px;height:38px;object-fit:contain}
+.cmp-t b{font-size:12px;text-align:center}
+.cmp-row{display:grid;grid-template-columns:56px 1fr 56px;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.cmp-row:first-child{border-top:0}
+.cmp-row .lbl{text-align:center;font-size:11.5px;color:var(--muted);font-weight:700}
+.cmp-row .v{text-align:center;font-size:13px;font-weight:900;color:var(--txt2)}
+.cmp-row .v.win{color:var(--accent)}

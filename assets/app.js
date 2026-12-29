@@ -1782,6 +1782,62 @@ route(/^videos$/, (view) => {
       <span class="svc-logo">▶</span><b>${esc(s.n)}</b><span>${esc(s.d)}</span></a>`).join('')}</div>`;
 });
 
+/* ---------- COMPARE ---------- */
+let cmpSlug = 'eng.1';
+route(/^compare$/, async (view) => {
+  view.innerHTML = `<div class="sec-head" style="margin-top:4px"><h2>مقارنة فريقين</h2></div>
+    <div class="chips" id="cmpChips"></div>
+    <div class="cmp-pick">
+      <select id="cmpA" class="sel"></select>
+      <span class="vs">×</span>
+      <select id="cmpB" class="sel"></select>
+    </div>
+    <div id="cmpBody">${skeletons(3)}</div>`;
+  $('#cmpChips').innerHTML = S.leagues.map((l) => `<button class="chip ${cmpSlug === l.slug ? 'on' : ''}" data-lg="${esc(l.slug)}">
+      ${l.logo ? `<img src="${esc(l.logo)}" alt="">` : ''}${esc(l.ar)}</button>`).join('');
+  $$('#cmpChips .chip').forEach((c) => c.onclick = () => { cmpSlug = c.dataset.lg; go(); });
+  const body = $('#cmpBody');
+  let rows = (S.tables[cmpSlug] && S.tables[cmpSlug].groups?.[0]?.rows) || null;
+  if (!rows) {
+    try {
+      const doc = await standingsApi(cmpSlug);
+      const kids = doc.children || [];
+      const entries = kids.length ? (kids[0].standings || {}).entries || [] : (doc.standings || {}).entries || [];
+      rows = entries.map((e) => { const st = {}; (e.stats || []).forEach((x) => st[x.name] = x.value); const t = e.team || {}; return { id: t.id, name: t.displayName, name_ar: arName(t.displayName || ''), logo: (t.logos || [])[0]?.href, rank: st.rank, pts: st.points, played: st.gamesPlayed, win: st.wins, draw: st.ties, loss: st.losses, gf: st.pointsFor, ga: st.pointsAgainst }; });
+    } catch { rows = null; }
+  }
+  if (!rows || rows.length < 2) { body.innerHTML = emptyBox('⚖️', 'المقارنة مش متاحة', 'جرّب بطولة تانية من فوق.'); return; }
+  const opts = rows.map((r) => `<option value="${esc(r.id)}">${esc(r.name_ar || r.name)}</option>`).join('');
+  $('#cmpA').innerHTML = opts; $('#cmpB').innerHTML = opts;
+  $('#cmpA').value = rows[0].id; $('#cmpB').value = rows[1].id;
+  const paint = () => {
+    const a = rows.find((r) => String(r.id) === $('#cmpA').value) || rows[0];
+    const b = rows.find((r) => String(r.id) === $('#cmpB').value) || rows[1];
+    const line = (label, ka, kb, inv) => {
+      const na = Number(ka || 0), nb = Number(kb || 0);
+      const wa = inv ? na < nb : na > nb, wb = inv ? nb < na : nb > na;
+      return `<div class="cmp-row"><span class="v ${wa ? 'win' : ''}">${arNum(ka)}</span><span class="lbl">${label}</span><span class="v ${wb ? 'win' : ''}">${arNum(kb)}</span></div>`;
+    };
+    body.innerHTML = `<div class="cmp-head">
+        <div class="cmp-t">${a.logo ? `<img src="${esc(a.logo)}" alt="">` : ''}<b>${esc(a.name_ar || a.name)}</b></div>
+        <div class="cmp-t">${b.logo ? `<img src="${esc(b.logo)}" alt="">` : ''}<b>${esc(b.name_ar || b.name)}</b></div>
+      </div>
+      <div class="card" style="padding:12px">
+        ${line('المركز', a.rank, b.rank, true)}
+        ${line('النقاط', a.pts, b.pts)}
+        ${line('ماتشات', a.played, b.played)}
+        ${line('فوز', a.win, b.win)}
+        ${line('تعادل', a.draw, b.draw)}
+        ${line('خسارة', a.loss, b.loss, true)}
+        ${line('أهداف له', a.gf, b.gf)}
+        ${line('أهداف عليه', a.ga, b.ga, true)}
+        ${line('فارق الأهداف', Number(a.gf || 0) - Number(a.ga || 0), Number(b.gf || 0) - Number(b.ga || 0))}
+      </div>`;
+  };
+  $('#cmpA').onchange = paint; $('#cmpB').onchange = paint;
+  paint();
+});
+
 /* ---------- SETTINGS ---------- */
 route(/^settings$/, (view) => {
   const themeOn = S.theme === 'light';
@@ -1792,6 +1848,7 @@ route(/^settings$/, (view) => {
       <div class="switch ${notifPref('goal') ? 'on' : ''}" id="npGoal"><i></i></div></div>
     <div class="row"><div class="r-t"><b>إشعارات الماتشات</b><span>قبل بداية الماتش اللي ظبطتله تنبيه</span></div>
       <div class="switch ${notifPref('kickoff') ? 'on' : ''}" id="npKick"><i></i></div></div>
+    <div class="row"><div class="r-t"><b>مقارنة فريقين</b><span>جنب بعض في الجدول والإحصائيات</span></div><a class="btn" href="#/compare">افتح</a></div>
     <div class="row"><div class="r-t"><b>الفيديوهات</b><span>ملخصات وأهداف من قنوات رسمية</span></div><a class="btn" href="#/videos">افتح</a></div>
     <div class="row"><div class="r-t"><b>أرشيف المواسم</b><span>ترتيب المواسم اللي فاتت</span></div><a class="btn" href="#/archive">افتح</a></div>
     <div class="row"><div class="r-t"><b>الإحصائيات</b><span>هدافين وصنّاع وأقوى هجوم ودفاع</span></div><a class="btn" href="#/stats">افتح</a></div>
