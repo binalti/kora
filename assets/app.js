@@ -1471,7 +1471,7 @@ route(/^search$/, (view) => {
     const list = !query ? S.teams.slice(0, 30) : S.teams.filter((t) => (t.name + ' ' + (t.name_ar || '')).toLowerCase().includes(query.toLowerCase())).slice(0, 40);
     $('#srList').innerHTML = list.length ? list.map((t) => `<a class="sr-item" href="#/team/${t.slug}/${t.id}">
       ${t.logo ? `<img src="${esc(t.logo)}" alt="" loading="lazy">` : ''}
-      <div><b>${esc(t.name_ar || t.name)}</b><br><span>${esc(t.name)}</span></div></a>`).join('')
+      <div><b>${esc(arName(t.name))}</b><br><span>${esc(leagueAr((S.leagues.find((l) => l.slug === t.slug) || {}).ar || ''))}</span></div></a>`).join('')
       : `<div class="empty"><b>مفيش نتايج</b><span>جرّب اسم تاني بالعربي أو بالإنجليزي.</span></div>`;
   };
   paint();
@@ -1487,8 +1487,8 @@ route(/^team\/([\w.]+)\/(\d+)$/, async (view, m) => {
     <div class="md-head" style="text-align:center">
       <div class="md-team" style="justify-items:center;gap:10px">
         ${t.logo ? `<img src="${esc(t.logo)}" alt="" style="width:76px;height:76px;object-fit:contain">` : crest(t, 'md-crest')}
-        <b style="font-size:18px">${esc(t.name_ar || t.name)}</b>
-        <span class="tiny muted">${esc(t.name)} · ${esc(lg.ar || '')}</span>
+        <b style="font-size:18px">${esc(arName(t.name))}</b>
+        <span class="tiny muted">${esc(lg.ar || '')}</span>
       </div>
       <div style="margin-top:14px"><button class="btn ${isFav(t.id) ? 'primary' : ''}" id="tFav">${isFav(t.id) ? '⭐ متابع' : '⭐ تابع الفريق'}</button></div>
     </div>
@@ -1653,7 +1653,7 @@ route(/^player\/([\w.]+)\/(\d+)$/, async (view, m) => {
     <section class="md-head" style="text-align:center">
       <div class="md-team" style="justify-items:center;gap:8px">
         <span class="crest-fb" style="width:74px;height:74px;font-size:24px">${esc(initials)}</span>
-        <b style="font-size:19px">${esc(a.displayName || '')}</b>
+        <b style="font-size:19px">${esc(playerAr(a.displayName || ''))}</b>
         <span class="tiny muted">${esc(arPos((a.position || {}).displayName || ''))}${a.jersey ? ' · رقم ' + arNum(a.jersey) : ''}</span>
       </div>
       <div class="hero-stats" style="margin-top:16px">
