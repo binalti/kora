@@ -1,4 +1,4 @@
-/* ===== COSTARICA KORA — app ===== */
+/* ===== COSTALIKA KORA — app ===== */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -319,12 +319,15 @@ route(/^$|^home$/, async (view) => {
   view.innerHTML = `
     <section class="hero">
       <div class="hero-top">
-        <div>
-          <div class="hero-kicker">COSTARICA KORA</div>
-          <h1 class="hero-title">كوستاريكا كورة</h1>
-          <p class="hero-sub">كل ماتشات النهاردة، النتايج لحظة بلحظة، الجداول، والأخبار… في مكان واحد.</p>
+        <div class="hero-brand">
+          <img class="hero-mark" src="assets/logo.svg" alt="">
+          <div>
+            <div class="hero-kicker">COSTALIKA KORA</div>
+            <h1 class="hero-title">كوستاليكا كورة</h1>
+          </div>
         </div>
       </div>
+      <p class="hero-sub">كل ماتشات النهاردة، النتايج لحظة بلحظة، الجداول، والأخبار… في مكان واحد.</p>
       <div class="hero-stats">
         <div class="hero-stat live"><b id="hsLive">-</b><span>مباشر دلوقتي</span></div>
         <div class="hero-stat"><b id="hsToday">-</b><span>ماتش النهاردة</span></div>
@@ -334,6 +337,7 @@ route(/^$|^home$/, async (view) => {
     <div id="homeEgy"></div>
     <div id="homeLive"></div>
     <div id="homeToday"><div class="sec"><div class="sec-head"><h2>ماتشات النهاردة</h2></div><div class="stack">${skeletons(5)}</div></div></div>
+    <div id="homeDone"></div>
     <div id="homeNews"></div>`;
 
   // news + Egyptian matches first (local, instant)
@@ -367,8 +371,9 @@ route(/^$|^home$/, async (view) => {
     const otherB = upcoming.filter((b) => b.events.length && b.other);
     const html = [...main, ...otherB.slice(0, 3)].map((b) => leagueBlock(b.slug, b.league, b.events, b.other)).join('');
     $('#homeToday').innerHTML = `<div class="sec"><div class="sec-head"><h2>ماتشات النهاردة</h2><a href="#/matches">الجدول الكامل</a></div>
-      <div class="stack">${html || emptyBox('⚽', 'مفيش ماتشات النهاردة', 'بص على بكرة أو على الدوريات التانية من صفحة الماتشات.')}</div></div>
-      ${done.length ? `<div class="sec"><div class="sec-head"><h2>خلصت النهاردة</h2></div><div class="stack">${done.slice(0, 4).map((b) => leagueBlock(b.slug, b.league, b.events, b.other)).join('')}</div></div>` : ''}`;
+      <div class="stack">${html || emptyBox('⚽', 'مفيش ماتشات النهاردة', 'بص على بكرة أو على الدوريات التانية من صفحة الماتشات.')}</div></div>`;
+    const doneEl = $('#homeDone');
+    if (doneEl) doneEl.innerHTML = done.length ? `<div class="sec"><div class="sec-head"><h2>خلصت النهاردة</h2></div><div class="stack">${done.slice(0, 4).map((b) => leagueBlock(b.slug, b.league, b.events, b.other)).join('')}</div></div>` : '';
   } catch (e) {
     $('#homeToday').innerHTML = `<div class="sec"><div class="error-box">مش قادرين نجيب ماتشات النهاردة دلوقتي. اسحب لتحديث الصفحة أو جرّب تاني بعد شوية.</div></div>`;
   }
@@ -391,7 +396,7 @@ function liveCard(m) {
 function renderHomeNews() {
   const el = $('#homeNews');
   if (!el) return;
-  const top = S.news.slice(0, 4);
+  const top = S.news.slice(0, 5);
   if (!top.length) return;
   el.innerHTML = `<div class="sec"><div class="sec-head"><h2>آخر الأخبار</h2><a href="#/news">كل الأخبار</a></div>
     <div class="stack">${top.map((n) => newsItem(n)).join('')}</div></div>`;
@@ -699,7 +704,7 @@ function renderTv(tv) {
   ];
   return `${tv.length ? `<div class="broadcast"><span class="b-ic">📺</span><div><b>${esc(tv.join(' · '))}</b><span>القنوات الناقلة للماتش</span></div></div>`
     : `<div class="notice" style="margin-bottom:10px">📺 <span>القناة الناقلة مش معلنة للماتش ده لحد دلوقتي.</span></div>`}
-    <div class="notice" style="margin-bottom:12px">✅ <span>المشاهدة هنا على المنصات الرسمية بس. كوستاريكا كورة مش بينشر روابط بث غير قانونية.</span></div>
+    <div class="notice" style="margin-bottom:12px">✅ <span>المشاهدة هنا على المنصات الرسمية بس. كوستاليكا كورة مش بينشر روابط بث غير قانونية.</span></div>
     <div class="svc">${services.map((s) => `<a class="svc-card" href="${s.u}" target="_blank" rel="noopener">
       <span class="svc-logo">${esc(s.c)}</span><b>${esc(s.n)}</b><span>${esc(s.d)}</span></a>`).join('')}</div>`;
 }
@@ -730,7 +735,7 @@ route(/^news$/, (view) => {
 /* ---------- WATCH ---------- */
 route(/^watch$/, async (view) => {
   view.innerHTML = `<div class="sec-head" style="margin-top:4px"><h2>المشاهدة والبث</h2></div>
-    <div class="notice" style="margin-bottom:12px">✅ <span><b>رسمي ١٠٠٪.</b> كوستاريكا كورة بيوريك القناة الناقلة لكل ماتش، وبيوديك على المنصات الرسمية بس — مفيش أي روابط بث مقرصنة.</span></div>
+    <div class="notice" style="margin-bottom:12px">✅ <span><b>رسمي ١٠٠٪.</b> كوستاليكا كورة بيوريك القناة الناقلة لكل ماتش، وبيوديك على المنصات الرسمية بس — مفيش أي روابط بث مقرصنة.</span></div>
     <div class="svc" style="margin-bottom:16px">
       <a class="svc-card" href="https://www.beinsports.com/ar" target="_blank" rel="noopener"><span class="svc-logo">beIN</span><b>beIN SPORTS</b><span>الدوريات الأوروبية الكبرى</span></a>
       <a class="svc-card" href="https://www.tod.tv/ar" target="_blank" rel="noopener"><span class="svc-logo">TOD</span><b>TOD</b><span>مشاهدة أونلاين رسمية</span></a>
@@ -836,9 +841,9 @@ route(/^settings$/, (view) => {
       <div class="switch ${S.notify ? 'on' : ''}" id="swNotify"><i></i></div></div>
     <div class="row"><div class="r-t"><b>المفضلة</b><span>${S.favs.length} فريق متابع</span></div><a class="btn" href="#/favs">افتح</a></div>
     <div class="row"><div class="r-t"><b>تحديث البيانات</b><span>امسح الكاش وحدّث النتايج والأخبار</span></div><button class="btn" id="btnClear">تحديث</button></div>
-    <div class="row"><div class="r-t"><b>عن التطبيق</b><span>كوستاريكا كورة — ماتشات، نتايج، جداول وأخبار. بيانات الماتشات من ESPN، الأخبار من مصادر عربية رسمية، وجدول الدوري المصري من ويكيبيديا.</span></div></div>
+    <div class="row"><div class="r-t"><b>عن التطبيق</b><span>كوستاليكا كورة — ماتشات، نتايج، جداول وأخبار. بيانات الماتشات من ESPN، الأخبار من مصادر عربية رسمية، وجدول الدوري المصري من ويكيبيديا.</span></div></div>
     <div class="notice" style="margin-top:12px">📱 <span>التطبيق بيشتغل من المتصفح مباشرة ومن غير تسجيل دخول. إشعارات الموبايل الحقيقية (وانت بره التطبيق) بتحتاج نسخة APK.</span></div>
-    <div class="tiny muted" style="text-align:center;margin-top:16px">COSTARICA KORA · الإصدار 1.0</div>`;
+    <div class="tiny muted" style="text-align:center;margin-top:16px">COSTALIKA KORA · الإصدار 1.0</div>`;
   $('#swTheme').onclick = () => { S.theme = S.theme === 'light' ? 'dark' : 'light'; localStorage.setItem('ck_theme', S.theme); applyTheme(); go(); };
   $('#swNotify').onclick = async () => {
     if (!('Notification' in window)) return toast('المتصفح مش بيدعم الإشعارات');
