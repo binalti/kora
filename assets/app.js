@@ -1622,8 +1622,6 @@ route(/^settings$/, (view) => {
   view.innerHTML = `<div class="sec-head" style="margin-top:4px"><h2>الإعدادات</h2></div>
     <div class="row"><div class="r-t"><b>الوضع الفاتح</b><span>بدّل بين الوضع الليلي والنهاري</span></div>
       <div class="switch ${themeOn ? 'on' : ''}" id="swTheme"><i></i></div></div>
-    <div class="row"><div class="r-t"><b>تنبيهات الأهداف</b><span>إشعار على الموبايل لما فريقك يسجل (بيشتغل والتطبيق مفتوح)</span></div>
-      <div class="switch ${S.notify ? 'on' : ''}" id="swNotify"><i></i></div></div>
     <div class="row"><div class="r-t"><b>إشعارات الأهداف</b><span>لما فريق من المفضلة يسجل</span></div>
       <div class="switch ${notifPref('goal') ? 'on' : ''}" id="npGoal"><i></i></div></div>
     <div class="row"><div class="r-t"><b>إشعارات الماتشات</b><span>قبل بداية الماتش اللي ظبطتله تنبيه</span></div>
@@ -1637,19 +1635,16 @@ route(/^settings$/, (view) => {
     const cur = notifPref(key);
     localStorage.setItem('ck_np_' + key, cur ? '0' : '1');
     el.classList.toggle('on', !cur);
+    if (!cur && 'Notification' in window && Notification.permission !== 'granted') {
+      Notification.requestPermission().then((p) => {
+        if (p === 'granted') { S.notify = true; localStorage.setItem('ck_notify', '1'); }
+      }).catch(() => { });
+    }
     toast(!cur ? 'التنبيهات اتفعلت' : 'التنبيهات اتقفلت');
   };
   $('#npGoal').onclick = (e) => flip('goal', e.currentTarget);
   $('#npKick').onclick = (e) => flip('kickoff', e.currentTarget);
   $('#swTheme').onclick = () => { S.theme = S.theme === 'light' ? 'dark' : 'light'; localStorage.setItem('ck_theme', S.theme); applyTheme(); go(); };
-  $('#swNotify').onclick = async () => {
-    if (!('Notification' in window)) return toast('المتصفح مش بيدعم الإشعارات');
-    if (S.notify) { S.notify = false; localStorage.setItem('ck_notify', '0'); go(); return; }
-    const p = await Notification.requestPermission();
-    if (p === 'granted') { S.notify = true; localStorage.setItem('ck_notify', '1'); toast('التنبيهات اتفعلت ✅'); }
-    else toast('لازم توافق على الإشعارات من إعدادات المتصفح');
-    go();
-  };
   $('#btnClear').onclick = () => {
     sessionStorage.clear(); memCache.clear();
     toast('اتحدثت البيانات');
