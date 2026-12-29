@@ -24,6 +24,9 @@ jobs:
         run: python3 tools/filgoal.py || echo "filgoal step failed, keeping previous feed"
       - name: Build data
         run: node tools/build-data.mjs
+      - name: Calendar index (daily)
+        run: |
+          node -e "const fs=require('fs');let old=null;try{old=JSON.parse(fs.readFileSync('data/cal.json','utf8'))}catch{};const age=old?Date.now()-Date.parse(old.builtAt):1e12;if(age>20*3600e3){console.log('building cal.json (age '+(age/3600e3).toFixed(1)+'h)');process.exit(9)}console.log('cal.json is fresh, skipping')" || node tools/build-cal.mjs
       - name: Egyptian table with real crests (FilGoal)
         run: python3 tools/filgoal_standings.py || echo "standings step failed, keeping previous table"
       - name: Commit if changed

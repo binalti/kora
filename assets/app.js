@@ -22,18 +22,20 @@ document.addEventListener('error', (e) => {
   if (t && t.tagName === 'IMG') t.style.visibility = 'hidden';
 }, true);
 
-const arNum = (n) => (n === null || n === undefined || n === '' ? '-' : String(n));
+const ARD = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+const arDigits = (s) => String(s === null || s === undefined ? '' : s).replace(/[0-9]/g, (d) => ARD[+d]);
+const arNum = (n) => (n === null || n === undefined || n === '' ? '-' : arDigits(n));
 function dayKey(d) {
   const x = new Date(d);
   return `${x.getFullYear()}${String(x.getMonth() + 1).padStart(2, '0')}${String(x.getDate()).padStart(2, '0')}`;
 }
 function dayOffset(n) { const d = new Date(); d.setDate(d.getDate() + n); return d; }
 function fmtTime(iso) {
-  try { return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit', timeZone: TZ, hour12: true }).format(new Date(iso)); }
+  try { return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit', timeZone: TZ, hour12: true, numberingSystem: 'arab' }).format(new Date(iso)); }
   catch { return ''; }
 }
 function fmtDay(iso) {
-  try { return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', timeZone: TZ }).format(new Date(iso)); }
+  try { return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', timeZone: TZ, numberingSystem: 'arab' }).format(new Date(iso)); }
   catch { return ''; }
 }
 const MONTHS_AR = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
@@ -42,17 +44,17 @@ function arDate(str) {
   const m = String(str).match(/(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/);
   if (m) {
     const idx = ['january','february','march','april','may','june','july','august','september','october','november','december'].indexOf(m[2].toLowerCase());
-    if (idx >= 0) return m[1] + ' ' + MONTHS_AR[idx] + ' ' + m[3];
+    if (idx >= 0) return arDigits(m[1]) + ' ' + MONTHS_AR[idx] + ' ' + arDigits(m[3]);
   }
-  return String(str);
+  return arDigits(str);
 }
 function relTime(iso) {
   if (!iso) return '';
   const diff = (Date.now() - new Date(iso)) / 60000;
   if (diff < 1) return 'الآن';
-  if (diff < 60) return `من ${Math.round(diff)} دقيقة`;
-  if (diff < 1440) return `من ${Math.round(diff / 60)} ساعة`;
-  return `من ${Math.round(diff / 1440)} يوم`;
+  if (diff < 60) return `من ${arNum(Math.round(diff))} دقيقة`;
+  if (diff < 1440) return `من ${arNum(Math.round(diff / 60))} ساعة`;
+  return `من ${arNum(Math.round(diff / 1440))} يوم`;
 }
 const STATUS_AR = {
   'First Half': 'الشوط الأول', 'Second Half': 'الشوط الثاني', 'Halftime': 'بين الشوطين',
@@ -63,9 +65,42 @@ function statusAr(st) {
   const d = (st?.type?.description || '').trim();
   return STATUS_AR[d] || (st?.type?.state === 'post' ? 'انتهت' : d);
 }
-function teamAr(name) {
+const AR = { teams: {}, leagues: {}, stats: {} };
+const CLUB_SUFFIX = /\s+(FC|AFC|CF|SC|AC|SV|VfL|FSV|CD|CA|CS|UD|RC|AS|US|SS|BK|IF|FF|KSV|SK)$/i;
+const TR_MAP = [
+  ['tch','تش'],['sch','ش'],['ch','تش'],['sh','ش'],['th','ث'],['ph','ف'],['kh','خ'],['gh','غ'],['ck','ك'],['qu','كو'],
+  ['oo','و'],['ee','ي'],['ea','ي'],['ai','اي'],['ay','اي'],['ou','و'],['ow','و'],['oi','وي'],['oy','وي'],['au','و'],['ie','ي'],['ue','و'],
+  ['tion','شن'],['sion','جن'],['a','ا'],['b','ب'],['c','ك'],['d','د'],['e','ي'],['f','ف'],['g','غ'],['h','ه'],['i','ي'],['j','ج'],
+  ['k','ك'],['l','ل'],['m','م'],['n','ن'],['o','و'],['p','ب'],['q','ق'],['r','ر'],['s','س'],['t','ت'],['u','و'],['v','ف'],
+  ['w','و'],['x','كس'],['y','ي'],['z','ز'],['é','ي'],['á','ا'],['í','ي'],['ó','و'],['ú','و'],['ñ','ني'],['ç','س'],['ã','ا'],['õ','و'],['ø','و'],['å','ا'],['ä','ا'],['ö','و'],['ü','و'],
+];
+function translit(word) {
+  let w = word.toLowerCase().replace(/[^a-zéáíóúñçãõøåäöü' ]/g, '');
+  const out = w.split(' ').map((word2) => {
+    let x = word2;
+    if (x.length > 3 && x.endsWith('e') && !/[aeiou]$/.test(x.slice(-2, -1))) x = x.slice(0, -1);
+    for (const [k, v] of TR_MAP) x = x.split(k).join('\u0001' + v + '\u0002');
+    x = x.replace(/\u0001|\u0002/g, '');
+    x = x.replace(/(.)\1+/g, '$1');
+    return x;
+  }).join(' ');
+  return out;
+}
+function arName(name) {
+  if (!name) return '';
+  if (AR.teams[name]) return AR.teams[name];
   const hit = S.teams.find((t) => t.name === name);
-  return (hit && hit.name_ar) || name;
+  if (hit && hit.name_ar) return hit.name_ar;
+  const bare = name.replace(CLUB_SUFFIX, '').trim();
+  if (bare !== name && AR.teams[bare]) return AR.teams[bare];
+  if (/[\u0600-\u06FF]/.test(name)) return name;
+  return translit(name) || name;
+}
+function teamAr(name) { return arName(name); }
+function leagueAr(name) {
+  if (!name) return '';
+  const base = String(name).split(',')[0].trim();
+  return AR.leagues[base] || OTHER_AR[base] || AR.leagues[name] || OTHER_AR[name] || base;
 }
 function crestUrl(team) {
   if (!team) return '';
@@ -122,16 +157,17 @@ async function api(url, ttl = 45000) {
     return v;
   } finally { clearTimeout(to); }
 }
-const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/soccer';
+const ESPN = localStorage.getItem('ck_espn') || 'https://site.api.espn.com/apis/site/v2/sports/soccer';
 const scoreboard = (slug, date) => api(`${ESPN}/${slug}/scoreboard?dates=${date}&limit=100`, 45000);
 const standingsApi = (slug) => api(`https://site.api.espn.com/apis/v2/sports/soccer/${slug}/standings`, 3e5);
 const summaryApi = (slug, id) => api(`${ESPN}/${slug}/summary?event=${id}`, 6e4);
 
 async function loadStatic() {
   const j = async (p) => { try { const r = await fetch(p + '?v=' + Math.floor(Date.now() / 6e5)); return r.ok ? r.json() : null; } catch { return null; } };
-  const [lg, tb, tm, nw, eg, bd, fg] = await Promise.all([
-    j('data/leagues.json'), j('data/tables.json'), j('data/teams.json'), j('data/news.json'), j('data/egy.json'), j('data/built.json'), j('data/filgoal.json'),
+  const [lg, tb, tm, nw, eg, bd, fg, ar] = await Promise.all([
+    j('data/leagues.json'), j('data/tables.json'), j('data/teams.json'), j('data/news.json'), j('data/egy.json'), j('data/built.json'), j('data/filgoal.json'), j('data/ar.json'),
   ]);
+  if (ar) { AR.teams = ar.teams || {}; AR.leagues = ar.leagues || {}; AR.stats = ar.stats || {}; }
   S.leagues = lg || [];
   S.tables = tb || {};
   S.teams = tm || [];
@@ -169,7 +205,7 @@ function fgStatus(m) {
 function fgCard(m) {
   const hasScore = (m.home_score || m.away_score) && m.status && !m.status.includes('لم تبدأ');
   const mid = hasScore
-    ? `<span class="score">${esc(m.home_score || '0')} - ${esc(m.away_score || '0')}</span>${fgStatus(m)}`
+    ? `<span class="score">${arNum(m.home_score || '0')} - ${arNum(m.away_score || '0')}</span>${fgStatus(m)}`
     : fgStatus(m);
   return `<a class="match ${m.status && !m.status.includes('انتهت') && !m.status.includes('لم تبدأ') ? 'is-live' : ''}" href="${esc(m.url || '#')}" target="_blank" rel="noopener">
     <div class="team">${m.home_logo ? `<img class="crest" src="${esc(m.home_logo)}" alt="" loading="lazy">` : ''}<span class="team-name">${esc(m.home)}</span></div>
@@ -204,7 +240,7 @@ function matchCard(m, opts = {}) {
   const post = state === 'post';
   const hs = home.score, as = away.score;
   const scoreTxt = live || post ? `<span class="score">${arNum(hs)} - ${arNum(as)}</span>` : `<span class="score dim">${fmtTime(m.date)}</span>`;
-  const mid = live ? `${scoreTxt}<span class="pill live">${esc(m.status?.displayClock || '')}</span>`
+  const mid = live ? `${scoreTxt}<span class="pill live">${arDigits(m.status?.displayClock || '')}</span>`
     : post ? `${scoreTxt}<span class="pill ft">${esc(statusAr(m.status))}</span>`
       : `${scoreTxt}`;
   const tv = (c.broadcasts || []).flatMap((b) => b.names || []).slice(0, 2);
@@ -255,47 +291,59 @@ const OTHER_AR = {
   'UEFA Europa League': 'الدوري الأوروبي', 'FIFA World Cup': 'كأس العالم', 'Africa Cup of Nations': 'كأس الأمم الأفريقية',
 };
 
+// ESPN league id → the slug the app tracks (ids verified against ESPN's scoreboard payloads)
+const LEAGUE_ID = {
+  '700': 'eng.1', '740': 'esp.1', '730': 'ita.1', '720': 'ger.1', '710': 'fra.1',
+  '775': 'uefa.champions', '776': 'uefa.europa', '715': 'por.1', '725': 'ned.1',
+  '21231': 'ksa.1', '3908': 'caf.nations', '606': 'fifa.world',
+};
+const lidOf = (e) => ((e.uid || '').match(/~l:(\d+)~/) || [])[1];
+
 async function dayMatches(dateStr, slugs) {
-  const covered = slugs || S.leagues.map((l) => l.slug);
-  const jobs = covered.map((slug) => scoreboard(slug, dateStr)
-    .then((d) => ({ slug, events: d.events || [] }))
-    .catch(() => ({ slug, events: [] })));
-  const wantAll = covered.length >= S.leagues.length;
-  if (wantAll) {
-    jobs.push(api(`${ESPN}/all/scoreboard?dates=${dateStr}`, 45000)
-      .then((d) => ({ slug: '__all', events: d.events || [] }))
-      .catch(() => ({ slug: '__all', events: [] })));
+  const want = slugs || S.leagues.map((l) => l.slug);
+  const wantAll = want.length >= S.leagues.length;
+  let events = null;
+  // one request per day covers every competition — much lighter on a phone than one per league
+  try {
+    const d = await api(`${ESPN}/all/scoreboard?dates=${dateStr}&limit=1000`, 45000);
+    events = d.events || [];
+  } catch { events = null; }
+  if (!events || !events.length) {
+    // fallback: ask the tracked leagues one by one
+    const res = await Promise.all(want.map((slug) => scoreboard(slug, dateStr)
+      .then((d) => ({ slug, events: d.events || [] }))
+      .catch(() => ({ slug, events: [] }))));
+    return res.filter((r) => r.events.length)
+      .map((r) => ({ slug: r.slug, league: S.leagues.find((l) => l.slug === r.slug), events: r.events }));
   }
-  const res = await Promise.all(jobs);
-  const seen = new Set();
-  const blocks = [];
-  for (const r of res) {
-    if (r.slug === '__all' || !r.events.length) continue;
-    blocks.push({ slug: r.slug, league: S.leagues.find((l) => l.slug === r.slug), events: r.events });
-    r.events.forEach((e) => seen.add(e.id));
-  }
-  const allRes = res.find((r) => r.slug === '__all');
-  if (allRes) {
-    const extra = new Map();
-    for (const e of allRes.events) {
-      if (seen.has(e.id)) continue;
+  const bySlug = new Map();
+  const other = new Map();
+  for (const e of events) {
+    const slug = LEAGUE_ID[lidOf(e)];
+    if (slug && want.includes(slug)) {
+      if (!bySlug.has(slug)) bySlug.set(slug, []);
+      bySlug.get(slug).push(e);
+    } else if (wantAll) {
       const name = e.competitions?.[0]?.altGameNote || 'دوريات تانية';
-      if (!extra.has(name)) extra.set(name, []);
-      extra.get(name).push(e);
+      if (!other.has(name)) other.set(name, []);
+      other.get(name).push(e);
     }
-    for (const [name, events] of extra) {
-      const lid = ((events[0]?.uid || '').match(/l:(\d+)/) || [])[1];
-      blocks.push({
-        slug: 'all', other: true,
-        league: { slug: 'all', ar: OTHER_AR[name] || name, country: '', logo: lid ? `https://a.espncdn.com/i/leaguelogos/soccer/500/${lid}.png` : '' },
-        events,
-      });
-    }
+  }
+  const blocks = [];
+  for (const [slug, evs] of bySlug) blocks.push({ slug, league: S.leagues.find((l) => l.slug === slug), events: evs });
+  for (const [name, evs] of other) {
+    const lid = lidOf(evs[0] || {});
+    blocks.push({
+      slug: 'all', other: true,
+      league: { slug: 'all', ar: leagueAr(name), country: '', logo: lid ? `https://a.espncdn.com/i/leaguelogos/soccer/500/${lid}.png` : '' },
+      events: evs,
+    });
   }
   const order = new Map(S.leagues.map((l) => [l.slug, l.order]));
-  blocks.sort((a, b) => ((order.get(a.slug) ?? 900) - (order.get(b.slug) ?? 900)) || String(a.league.ar).localeCompare(String(b.league.ar), 'ar'));
+  blocks.sort((a, b) => ((order.get(a.slug) ?? 900) - (order.get(b.slug) ?? 900)) || String(a.league?.ar || '').localeCompare(String(b.league?.ar || ''), 'ar'));
   return blocks;
 }
+
 function flatten(blocks) {
   const out = [];
   for (const b of blocks) for (const e of b.events) out.push({ ...e, _slug: b.slug, _league: b.league });
@@ -331,7 +379,7 @@ route(/^$|^home$/, async (view) => {
       <div class="hero-stats">
         <div class="hero-stat live"><b id="hsLive">-</b><span>مباشر دلوقتي</span></div>
         <div class="hero-stat"><b id="hsToday">-</b><span>ماتش النهاردة</span></div>
-        <div class="hero-stat"><b id="hsLeagues">${S.leagues.length + 1}</b><span>دوري</span></div>
+        <div class="hero-stat"><b id="hsLeagues">${arNum(S.leagues.length + 1)}</b><span>دوري</span></div>
       </div>
     </section>
     <div id="homeEgy"></div>
@@ -387,7 +435,7 @@ function liveCard(m) {
   const lg = m._league || {};
   return `<a class="live-card" href="#/match/${m._slug}/${m.id}">
     <div class="lg">${lg.logo ? `<img src="${esc(lg.logo)}" alt="">` : ''}<span>${esc(lg.ar || '')}</span>
-      <span class="pill live" style="margin-inline-start:auto">${esc(m.status?.displayClock || '')}</span></div>
+      <span class="pill live" style="margin-inline-start:auto">${arDigits(m.status?.displayClock || '')}</span></div>
     <div class="live-row"><span class="t">${crest(home.team)} ${esc(teamAr(home.team?.displayName || ''))}</span><span class="s">${arNum(home.score)}</span></div>
     <div class="live-row"><span class="t">${crest(away.team)} ${esc(teamAr(away.team?.displayName || ''))}</span><span class="s">${arNum(away.score)}</span></div>
   </a>`;
@@ -447,103 +495,276 @@ async function renderMatchList() {
     blocks.map((b) => leagueBlock(b.slug, b.league, b.events, b.other)).join('');
 }
 
-/* ---------- CALENDAR ---------- */
+/* ---------- CALENDAR (v2 — the heart of the app) ---------- */
 const WEEK_AR = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
-const calState = { y: new Date().getFullYear(), m: new Date().getMonth(), sel: null };
-const calCounts = new Map();   // ymd -> {n, t}
-const calDays = new Map();     // ymd -> blocks
+const WEEK_SHORT = ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'];
+const calState = { y: new Date().getFullYear(), m: new Date().getMonth(), sel: null, team: null };
+const calIndex = { days: {}, builtAt: '', loaded: false };
+const calCounts = new Map();      // ymd -> {n, t}  (live fallback for days outside the index)
+const calDays = new Map();        // ymd -> {blocks, off, egy}  (day matches, cached)
+const calTeam = { key: '', map: new Map(), loading: false };
+
 const p2 = (n) => String(n).padStart(2, '0');
 const ymdOf = (d) => `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}`;
 const dateOfYmd = (s) => new Date(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8));
 const todayYmd = () => ymdOf(new Date());
 const calTtl = (ymd) => (ymd < todayYmd() ? 3 * 864e5 : 12 * 6e4);
+const fmtDateAr = (d) => `${arNum(d.getDate())} ${MONTHS_AR[d.getMonth()]} ${arNum(d.getFullYear())}`;
 
-function calLoadCounts(ym) {
+/* calendar index: one small file with how many matches each day has */
+async function calLoadIndex() {
+  if (calIndex.loaded) return;
   try {
-    const o = JSON.parse(localStorage.getItem('ck_cal_' + ym) || '{}');
-    for (const k in o) if (!calCounts.has(k)) calCounts.set(k, o[k]);
+    const r = await fetch('data/cal.json?v=' + Math.floor(Date.now() / 36e5));
+    if (r.ok) {
+      const j = await r.json();
+      calIndex.days = j.days || {};
+      calIndex.builtAt = j.builtAt || '';
+    }
   } catch { }
+  calIndex.loaded = true;
 }
-function calSaveCounts(ym) {
-  const o = {};
-  for (const [k, v] of calCounts) if (k.slice(0, 6) === ym) o[k] = v;
-  try { localStorage.setItem('ck_cal_' + ym, JSON.stringify(o)); } catch { }
-}
-async function calCount(ymd) {
+
+/* day count: team filter → its own schedule, else the index, else a live request */
+function calCountOf(ymd) {
+  if (calState.team) {
+    const evs = calTeam.map.get(ymd);
+    return evs ? evs.length : 0;
+  }
+  const idx = calIndex.days[ymd];
+  if (idx) return idx.n;
   const hit = calCounts.get(ymd);
   if (hit && Date.now() - hit.t < calTtl(ymd)) return hit.n;
+  return undefined;
+}
+async function calCountLive(ymd) {
   try {
     const d = await api(`${ESPN}/all/scoreboard?dates=${ymd}&limit=1000`, 6e4);
     const n = (d.events || []).length;
     calCounts.set(ymd, { n, t: Date.now() });
     return n;
   } catch {
-    calCounts.set(ymd, { n: null, t: Date.now() });
-    return null;
+    calCounts.set(ymd, { n: 0, t: Date.now() });
+    return 0;
   }
 }
-function calApply(ymd) {
+
+/* a followed team's whole season in one request — the calendar then knows every match day */
+async function calLoadTeam(team) {
+  const key = `${team.slug}:${team.id}`;
+  if (calTeam.key === key) return;
+  calTeam.key = key; calTeam.map = new Map(); calTeam.loading = true;
+  try {
+    const d = await api(`${ESPN}/${team.slug}/teams/${team.id}/schedule`, 6e5);
+    const map = new Map();
+    for (const e of d.events || []) {
+      if (!e.date) continue;
+      const ymd = dayKey(new Date(e.date));
+      if (!map.has(ymd)) map.set(ymd, []);
+      map.get(ymd).push(e);
+    }
+    calTeam.map = map;
+  } catch { calTeam.map = new Map(); }
+  calTeam.loading = false;
+}
+
+/* ---------- reminders + saved matches ---------- */
+const REM = { list: JSON.parse(localStorage.getItem('ck_rem') || '[]') };
+const SAVED = { list: JSON.parse(localStorage.getItem('ck_saved') || '[]') };
+const saveRem = () => localStorage.setItem('ck_rem', JSON.stringify(REM.list));
+const saveSaved = () => localStorage.setItem('ck_saved', JSON.stringify(SAVED.list));
+const remOf = (id) => REM.list.find((r) => String(r.id) === String(id));
+const isSaved = (id) => SAVED.list.some((r) => String(r.id) === String(id));
+const LEAD_OPTS = [{ m: 5, t: '٥ دقايق' }, { m: 10, t: '١٠ دقايق' }, { m: 15, t: '١٥ دقيقة' }, { m: 30, t: 'نص ساعة' }, { m: 60, t: 'ساعة' }, { m: 120, t: 'ساعتين' }];
+
+function matchInfo(m, slug) {
+  const c = m.competitions?.[0] || {};
+  const comps = c.competitors || [];
+  const home = comps.find((x) => x.homeAway === 'home') || comps[0] || {};
+  const away = comps.find((x) => x.homeAway === 'away') || comps[1] || {};
+  return {
+    id: m.id, slug,
+    kick: m.date,
+    home: teamAr(home.team?.displayName || ''), away: teamAr(away.team?.displayName || ''),
+    hid: home.team?.id, aid: away.team?.id,
+    hl: crestUrl(home.team), al: crestUrl(away.team),
+    league: (m._league && m._league.ar) || c.altGameNote || '',
+  };
+}
+function openReminder(info) {
+  const cur = remOf(info.id);
+  const when = info.kick ? new Date(info.kick) : null;
+  const past = when && when.getTime() < Date.now();
+  sheet(`<h3>تنبيه قبل الماتش</h3>
+    <div class="rem-card">
+      <b>${esc(info.home)} × ${esc(info.away)}</b>
+      <span>${esc(fmtDay(info.kick))} · ${esc(fmtTime(info.kick))}</span>
+    </div>
+    ${past ? `<div class="notice" style="margin:10px 0">⏱️ <span>الماتش ده بدأ خلاص، التنبيه بيتظبط قبل البداية بس.</span></div>` : `
+    <div class="lead-grid" id="leadGrid">
+      ${LEAD_OPTS.map((o) => `<button class="lead ${cur && cur.lead === o.m ? 'on' : ''}" data-lead="${o.m}">${o.t}</button>`).join('')}
+    </div>
+    <div class="tiny muted" style="margin:12px 2px">التنبيه بيوصلك والتطبيق مفتوح أو في الخلفية على الموبايل.</div>`}
+    <div class="stack" style="margin-top:14px">
+      <button class="btn block primary" id="remIcs">📅 ضيفه لتقويم الموبايل</button>
+      ${cur ? `<button class="btn block" id="remDel">شيل التنبيه</button>` : ''}
+      <button class="btn block" id="remClose">قفل</button>
+    </div>`);
+  $('#remClose').onclick = closeSheet;
+  $$('#leadGrid .lead').forEach((b) => b.onclick = () => {
+    const lead = Number(b.dataset.lead);
+    const i = REM.list.findIndex((r) => String(r.id) === String(info.id));
+    const rec = { ...info, lead, fired: false };
+    if (i >= 0) REM.list[i] = rec; else REM.list.push(rec);
+    saveRem();
+    toast(`هيوصلك تنبيه قبل الماتش بـ${LEAD_OPTS.find((o) => o.m === lead).t}`);
+    closeSheet();
+    calRepaintRows();
+  });
+  const del = $('#remDel');
+  if (del) del.onclick = () => {
+    REM.list = REM.list.filter((r) => String(r.id) !== String(info.id));
+    saveRem(); toast('اتشال التنبيه'); closeSheet(); calRepaintRows();
+  };
+  $('#remIcs').onclick = () => downloadIcs(info);
+}
+
+/* .ics so the reminder also lands in the phone calendar and works with the app closed */
+function downloadIcs(info) {
+  if (!info.kick) return toast('ميعاد الماتش مش معروف');
+  const dt = (iso) => new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const end = new Date(new Date(info.kick).getTime() + 2 * 3600e3);
+  const lead = (remOf(info.id)?.lead || 15);
+  const body = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//COSTALIKA KORA//AR//',
+    'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+    `UID:kora-${info.id}@costalika`,
+    `DTSTAMP:${dt(new Date())}`,
+    `DTSTART:${dt(info.kick)}`,
+    `DTEND:${dt(end)}`,
+    `SUMMARY:⚽ ${info.home} × ${info.away}`,
+    `DESCRIPTION:${info.league || ''} — كوستاليكا كورة`,
+    'BEGIN:VALARM', 'TRIGGER:-PT' + lead + 'M', 'ACTION:DISPLAY',
+    `DESCRIPTION:${info.home} × ${info.away} بعد ${lead} دقيقة`, 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR',
+  ].join('\r\n');
+  const blob = new Blob([body], { type: 'text/calendar;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `kora-${info.home}-${info.away}.ics`.replace(/\s+/g, '-');
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast('اتنزل ملف التقويم — افتحه يتحفظ في موبايلك');
+}
+
+function checkReminders() {
+  if (!REM.list.length) return;
+  const now = Date.now();
+  let changed = false;
+  for (const r of REM.list) {
+    if (r.fired || !r.kick) continue;
+    const fireAt = new Date(r.kick).getTime() - (r.lead || 15) * 60000;
+    if (now >= fireAt && now < fireAt + 10 * 60000) {
+      r.fired = true; changed = true;
+      notifyGoal(`⏰ ${r.home} × ${r.away}`, `الماتش بعد ${r.lead || 15} دقيقة — ${fmtTime(r.kick)}`);
+    }
+  }
+  if (changed) saveRem();
+}
+
+/* ---------- calendar painting ---------- */
+function calPaintHeader() {
+  const t = $('#calTitle');
+  if (t) t.innerHTML = `<b>${MONTHS_AR[calState.m]} ${arNum(calState.y)}</b>`;
+  const sub = $('#calSub');
+  if (sub) {
+    const n = calMonthTotal();
+    sub.textContent = n === null ? 'بيتحمّل…' : (n ? `${arNum(n)} ماتش الشهر ده` : 'مفيش ماتشات الشهر ده');
+  }
+  const tb = $('#calTeamBtn');
+  if (tb) {
+    tb.classList.toggle('on', !!calState.team);
+    tb.innerHTML = calState.team
+      ? `${calState.team.logo ? `<img src="${esc(calState.team.logo)}" alt="">` : ''}<span>${esc(calState.team.name_ar || calState.team.name)}</span><i class="x">×</i>`
+      : `<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>كل الفرق</span>`;
+  }
+  const sn = $('#calSavedN');
+  if (sn) { sn.textContent = SAVED.list.length ? SAVED.list.length : ''; sn.hidden = !SAVED.list.length; }
+}
+function calMonthTotal() {
+  const ym = `${calState.y}${p2(calState.m + 1)}`;
+  let n = 0, known = false;
+  const dim = new Date(calState.y, calState.m + 1, 0).getDate();
+  for (let d = 1; d <= dim; d++) {
+    const c = calCountOf(`${ym}${p2(d)}`);
+    if (c === undefined) continue;
+    known = true; n += c;
+  }
+  return known ? n : null;
+}
+function calApplyCell(ymd) {
   const el = $(`#calGrid [data-ymd="${ymd}"]`);
   if (!el) return;
-  const hit = calCounts.get(ymd);
+  const n = calCountOf(ymd);
   const c = el.querySelector('.c');
   el.classList.toggle('today', ymd === todayYmd());
   el.classList.toggle('on', ymd === calState.sel);
-  if (!hit || hit.n === null || hit.n === undefined) { c.hidden = true; el.classList.remove('none', 'has'); return; }
-  el.classList.toggle('has', hit.n > 0);
-  el.classList.toggle('none', hit.n === 0);
-  c.textContent = hit.n;
-  c.hidden = hit.n === 0;
-}
-let calRun = 0;
-async function calLoadMonth() {
-  const run = ++calRun;
-  const ym = `${calState.y}${p2(calState.m + 1)}`;
-  const dim = new Date(calState.y, calState.m + 1, 0).getDate();
-  const days = [];
-  for (let d = 1; d <= dim; d++) days.push(`${ym}${p2(d)}`);
-  calLoadCounts(ym);
-  days.forEach(calApply);
-  // load nearest-to-today first so the useful days fill in fast
-  const t = todayYmd();
-  const q = days.slice().sort((a, b) => Math.abs(+a - +t) - Math.abs(+b - +t));
-  let i = 0;
-  const worker = async () => {
-    while (i < q.length) {
-      const ymd = q[i++];
-      if (run !== calRun) return;
-      const hit = calCounts.get(ymd);
-      if (!hit || Date.now() - hit.t > calTtl(ymd)) await calCount(ymd);
-      if (run !== calRun) return;
-      calApply(ymd);
-    }
-  };
-  await Promise.all([worker(), worker(), worker(), worker(), worker()]);
-  if (run === calRun) calSaveCounts(ym);
-}
-function calShift(delta) {
-  const d = new Date(calState.y, calState.m + delta, 1);
-  calState.y = d.getFullYear(); calState.m = d.getMonth();
-  calState.sel = ymdOf(d);
-  calPaint();
+  if (n === undefined) { c.textContent = ''; el.classList.remove('has', 'none'); return; }
+  el.classList.toggle('has', n > 0);
+  el.classList.toggle('none', n === 0);
+  c.textContent = n > 0 ? (n > 99 ? '٩٩+' : arNum(n)) : '';
 }
 function calPaint() {
   const grid = $('#calGrid');
   if (!grid) return;
   const { y, m } = calState;
-  $('#calTitle').textContent = `${MONTHS_AR[m]} ${y}`;
   const startDow = new Date(y, m, 1).getDay();
   const dim = new Date(y, m + 1, 0).getDate();
   const cells = [];
   for (let i = 0; i < startDow; i++) cells.push('<div class="cal-cell empty"></div>');
   for (let d = 1; d <= dim; d++) {
     const ymd = `${y}${p2(m + 1)}${p2(d)}`;
-    cells.push(`<button class="cal-cell" data-ymd="${ymd}" aria-label="${d} ${MONTHS_AR[m]}"><b>${d}</b><i class="c" hidden></i></button>`);
+    const dt = new Date(y, m, d);
+    cells.push(`<button class="cal-cell" data-ymd="${ymd}" aria-label="${d} ${MONTHS_AR[m]} ${y}">
+      <b>${arNum(d)}</b><i class="c"></i></button>`);
   }
   grid.innerHTML = cells.join('');
   grid.querySelectorAll('[data-ymd]').forEach((b) => { b.onclick = () => calPick(b.dataset.ymd); });
-  calLoadMonth();
-  calDay(calState.sel || todayYmd());
+  calPaintHeader();
+  const days = cells.length;
+  for (let d = 1; d <= dim; d++) calApplyCell(`${y}${p2(m + 1)}${p2(d)}`);
+  calFillUnknowns();
+}
+async function calFillUnknowns() {
+  const { y, m } = calState;
+  const dim = new Date(y, m + 1, 0).getDate();
+  const unknown = [];
+  for (let d = 1; d <= dim; d++) {
+    const ymd = `${y}${p2(m + 1)}${p2(d)}`;
+    if (calCountOf(ymd) === undefined) unknown.push(ymd);
+  }
+  if (!unknown.length) return;
+  const t = todayYmd();
+  unknown.sort((a, b) => Math.abs(+a - +t) - Math.abs(+b - +t));
+  const run = calRunToken;
+  let i = 0;
+  const worker = async () => {
+    while (i < unknown.length) {
+      const ymd = unknown[i++];
+      await calCountLive(ymd);
+      if (run !== calRunToken) return;
+      calApplyCell(ymd);
+    }
+  };
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  if (run === calRunToken) calPaintHeader();
+}
+let calRunToken = 0;
+function calShift(delta) {
+  const d = new Date(calState.y, calState.m + delta, 1);
+  calState.y = d.getFullYear(); calState.m = d.getMonth();
+  calRunToken++;
+  calPaint();
 }
 async function calPick(ymd) {
   calState.sel = ymd;
@@ -552,61 +773,266 @@ async function calPick(ymd) {
   const head = $('#calDayHead');
   if (head) head.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
+
+/* ---------- the day panel ---------- */
+function calRow(m, slug) {
+  const c = m.competitions?.[0] || {};
+  const comps = c.competitors || [];
+  const home = comps.find((x) => x.homeAway === 'home') || comps[0] || {};
+  const away = comps.find((x) => x.homeAway === 'away') || comps[1] || {};
+  const st = m.status?.type?.state;
+  const live = st === 'in', post = st === 'post';
+  const info = matchInfo(m, slug);
+  const rem = remOf(info.id), saved = isSaved(info.id);
+  const mid = live
+    ? `<span class="sc live">${arNum(home.score)} - ${arNum(away.score)}</span><i class="mrow-st live">${arDigits(m.status?.displayClock || statusAr(m.status))}</i>`
+    : post
+      ? `<span class="sc">${arNum(home.score)} - ${arNum(away.score)}</span><i class="mrow-st">${esc(statusAr(m.status) || 'انتهت')}</i>`
+      : `<span class="sc dim">${esc(fmtTime(m.date))}</span><i class="mrow-st">${esc(statusAr(m.status) || '')}</i>`;
+  return `<div class="mrow ${live ? 'is-live' : ''}" data-mid="${esc(info.id)}" data-slug="${esc(slug)}">
+    <a class="mrow-main" href="#/match/${esc(slug)}/${esc(info.id)}">
+      <span class="tm h">${crest(home.team)}<b>${esc(teamAr(home.team?.displayName || ''))}</b></span>
+      <span class="mrow-mid">${mid}</span>
+      <span class="tm a"><b>${esc(teamAr(away.team?.displayName || ''))}</b>${crest(away.team)}</span>
+    </a>
+    <span class="mrow-act">
+      <button class="ibtn ${rem ? 'on' : ''}" data-act="rem" aria-label="تنبيه"><svg viewBox="0 0 24 24"><path d="M18 15.5V11a6 6 0 10-12 0v4.5L4.5 18h15z"/><path d="M9.8 20.5a2.3 2.3 0 004.4 0"/></svg></button>
+      <button class="ibtn ${saved ? 'on gold' : ''}" data-act="save" aria-label="حفظ"><svg viewBox="0 0 24 24"><path d="M12 3.6l2.5 5.4 5.9.8-4.3 4.1 1.1 5.9-5.2-2.8-5.2 2.8 1.1-5.9L3.6 9.8l5.9-.8z"/></svg></button>
+    </span>
+  </div>`;
+}
+function calWireRows(root) {
+  $$('.mrow', root).forEach((row) => {
+    const id = row.dataset.mid, slug = row.dataset.slug;
+    const find = () => {
+      const blocks = calDays.get(calState.sel) || [];
+      for (const b of blocks) for (const e of b.events) if (String(e.id) === String(id)) return { m: e, slug: b.slug, league: b.league };
+      return null;
+    };
+    $$('.ibtn', row).forEach((b) => b.onclick = (ev2) => {
+      ev2.preventDefault(); ev2.stopPropagation();
+      const hit = find();
+      if (!hit) return;
+      const info = matchInfo(hit.m, hit.slug);
+      info.league = hit.league?.ar || info.league;
+      if (b.dataset.act === 'rem') return openReminder(info);
+      const i = SAVED.list.findIndex((r) => String(r.id) === String(info.id));
+      if (i >= 0) { SAVED.list.splice(i, 1); toast('اتشال من المحفوظات'); }
+      else { SAVED.list.push(info); toast('اتحفظ في المحفوظات ⭐'); }
+      saveSaved(); calRepaintRows(); calPaintHeader();
+    });
+  });
+}
+function calDayHtml(state) {
+  const { blocks, egy } = state;
+  const total = blocks.reduce((n, b) => n + b.events.length, 0);
+  const out = [];
+  if (total) out.push(`<div class="tiny muted" style="margin:0 2px 2px">${arNum(total)} ماتش</div>`);
+  if (egy) out.push(egy);
+  for (const b of blocks) {
+    const lg = b.league || {};
+    const head = b.other
+      ? `<div class="league-head"><span>${esc(lg.ar || 'دوريات تانية')}</span></div>`
+      : `<a class="league-head" href="#/league/${esc(b.slug)}">
+           ${lg.logo ? `<img src="${esc(lg.logo)}" alt="" loading="lazy">` : ''}
+           <span>${esc(lg.ar || b.slug)}</span><span class="flag">${esc(lg.country || '')}</span></a>`;
+    out.push(`<div class="league-block">${head}${b.events.map((m) => calRow(m, b.slug)).join('')}</div>`);
+  }
+  return out.join('');
+}
+function calRepaintRows() {
+  const list = $('#calDayList');
+  const state = calDays.get(calState.sel);
+  if (!list || !state) return;
+  list.innerHTML = calDayHtml(state);
+  calWireRows(list);
+}
 async function calDay(ymd) {
   const out = $('#calDayOut');
   if (!out) return;
   const dt = dateOfYmd(ymd);
-  const now = new Date();
-  const off = Math.round((dateOfYmd(ymd) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / DAY);
-  const label = fmtDay(dt.toISOString());
-  out.innerHTML = `<div class="sec-head" id="calDayHead" style="margin-top:14px"><h2>${esc(label)}</h2>
-      ${off === 0 ? '<span class="pill live">النهاردة</span>' : ''}</div>
+  const off = Math.round((dateOfYmd(ymd) - new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate())) / DAY);
+  const rel = off === 0 ? 'النهاردة' : off === 1 ? 'بكرة' : off === -1 ? 'امبارح' : '';
+  out.innerHTML = `<div class="sec-head" id="calDayHead"><h2>${esc(fmtDateAr(dt))}</h2>
+      ${rel ? `<span class="pill ${off === 0 ? 'live' : 'soon'}">${rel}</span>` : ''}</div>
     <div class="stack" id="calDayList">${skeletons(4)}</div>`;
   const list = $('#calDayList');
-  let blocks = calDays.get(ymd);
-  if (!blocks) {
-    try { blocks = await dayMatches(ymd); } catch { blocks = []; }
-    if (calDays.size > 6) calDays.delete(calDays.keys().next().value);
-    calDays.set(ymd, blocks);
+  let blocks = null;
+  if (calState.team) {
+    if (calTeam.loading) await new Promise((r) => setTimeout(r, 400));
+    const events = calTeam.map.get(ymd) || [];
+    blocks = events.length ? [{ slug: calState.team.slug, league: { ar: 'ماتشات الفريق' }, events, other: true }] : [];
+    if (events.length && off >= -1 && off <= 1) {
+      try {
+        const live = await dayMatches(ymd, [calState.team.slug]);
+        if (live.length) blocks = live;
+      } catch { }
+    }
+  } else {
+    const cached = calDays.get(ymd);
+    if (cached) blocks = cached.blocks;
+    else {
+      try { blocks = await dayMatches(ymd); } catch { blocks = []; }
+    }
   }
+  blocks = blocks || [];
   if (!$('#calDayList')) return;
   const order = new Map(S.leagues.map((l) => [l.slug, l.order]));
   blocks.sort((a, b) => (order.get(a.slug) ?? 99) - (order.get(b.slug) ?? 99));
   const total = blocks.reduce((n, b) => n + b.events.length, 0);
   const hasEgy = blocks.some((b) => String(b.league?.ar || '').includes('مصري'));
-  const egyHtml = !hasEgy && off >= -1 && off <= 1 ? egyBlock(off) : '';
+  const egyHtml = !calState.team && !hasEgy && off >= -1 && off <= 1 ? egyBlock(off) : '';
   if (!total && !egyHtml) {
-    list.innerHTML = emptyBox('🗓️', 'مفيش ماتشات في اليوم ده', 'اختار يوم تاني من التقويم فوق، أو ارجع للنهاردة.');
+    calDays.set(ymd, { blocks: [], off, egy: '' });
+    list.innerHTML = emptyBox('🗓️', 'مفيش ماتشات في اليوم ده', calState.team
+      ? `مفيش ماتشات لـ${esc(calState.team.name_ar || calState.team.name)} في اليوم ده.`
+      : 'اختار يوم تاني من التقويم فوق، أو اضغط على اسم الشهر تروح لأي شهر.');
+    clearInterval(calLiveTimer);
     return;
   }
-  list.innerHTML = `<div class="tiny muted" style="margin:0 2px 6px">${total} ماتش</div>` + egyHtml +
-    blocks.map((b) => leagueBlock(b.slug, b.league, b.events, b.other)).join('');
+  const state = { blocks, off, egy: egyHtml };
+  if (calDays.size > 10) calDays.delete(calDays.keys().next().value);
+  calDays.set(ymd, state);
+  list.innerHTML = calDayHtml(state);
+  calWireRows(list);
+  calScheduleLiveRefresh(blocks);
 }
 
-route(/^calendar(?:\/(\d{8}))?$/, (view, m) => {
+/* live day → keep the scores moving while the calendar is open */
+let calLiveTimer = null;
+function calScheduleLiveRefresh(blocks) {
+  clearInterval(calLiveTimer);
+  const live = blocks.some((b) => b.events.some((e) => e.status?.type?.state === 'in'));
+  if (!live) return;
+  calLiveTimer = setInterval(async () => {
+    if (document.visibilityState !== 'visible' || !$('#calDayList')) return;
+    const ymd = calState.sel;
+    calDays.delete(ymd);
+    await calDay(ymd);
+  }, 45000);
+}
+
+/* ---------- month / year picker ---------- */
+function openCalPicker() {
+  let y = calState.y;
+  sheet(`<h3>روح لأي شهر</h3>
+    <div class="yr-row"><button class="cal-nav" id="yrPrev">‹</button><b id="yrLabel">${arNum(y)}</b><button class="cal-nav" id="yrNext">›</button></div>
+    <div class="mo-grid" id="moGrid"></div>
+    <div class="tiny muted" style="text-align:center;margin-top:10px">دوس على أي شهر، وبعدها اختار اليوم من التقويم</div>`);
+  const paint = () => {
+    $('#yrLabel').textContent = arNum(y);
+    $('#moGrid').innerHTML = MONTHS_AR.map((m, i) => {
+      const ym = `${y}${p2(i + 1)}`;
+      let n = 0, known = false;
+      const dim = new Date(y, i + 1, 0).getDate();
+      for (let d = 1; d <= dim; d++) { const c = calCountOf(`${ym}${p2(d)}`); if (c !== undefined) { known = true; n += c; } }
+      const on = y === calState.y && i === calState.m;
+      return `<button class="mo ${on ? 'on' : ''}" data-m="${i}"><b>${m}</b><i>${known && n ? arNum(n) + ' ماتش' : ''}</i></button>`;
+    }).join('');
+    $$('#moGrid .mo').forEach((b) => b.onclick = () => {
+      calState.y = y; calState.m = Number(b.dataset.m);
+      calState.sel = ymdOf(new Date(y, calState.m, 1));
+      calRunToken++; closeSheet(); calPaint(); calDay(calState.sel);
+    });
+  };
+  $('#yrPrev').onclick = () => { y--; paint(); };
+  $('#yrNext').onclick = () => { y++; paint(); };
+  paint();
+}
+
+/* ---------- team picker ---------- */
+function openTeamPicker() {
+  const favs = S.favs.map((f) => ({ ...f, name_ar: f.name_ar || f.name }));
+  sheet(`<h3>ماتشات فريق معين</h3>
+    <div class="searchbar sm"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="tpQ" placeholder="اكتب اسم الفريق…" autocomplete="off"></div>
+    <div id="tpList" class="tp-list"></div>
+    <button class="btn block" id="tpAll" style="margin-top:10px">اعرض كل الفرق</button>`);
+  const paint = (q = '') => {
+    const query = q.trim().toLowerCase();
+    let list = S.teams;
+    if (query) list = S.teams.filter((t) => `${t.name} ${t.name_ar || ''}`.toLowerCase().includes(query));
+    if (!query && favs.length) list = [...favs, ...S.teams.filter((t) => !favs.some((f) => String(f.id) === String(t.id)))];
+    $('#tpList').innerHTML = list.slice(0, 60).map((t) => `<button class="tp-row" data-id="${esc(t.id)}" data-slug="${esc(t.slug)}" data-name="${esc(t.name)}">
+      ${t.logo ? `<img src="${esc(t.logo)}" alt="" loading="lazy">` : `<span class="crest-fb">${esc((t.name || '?').slice(0, 3))}</span>`}
+      <b>${esc(t.name_ar || t.name)}</b><span class="tiny muted">${esc(t.name || '')}</span></button>`).join('')
+      || '<div class="empty"><b>مفيش نتايج</b><span>جرّب اسم تاني.</span></div>';
+    $$('#tpList .tp-row').forEach((b) => b.onclick = async () => {
+      const t = S.teams.find((x) => String(x.id) === b.dataset.id) || { id: b.dataset.id, name: b.dataset.name, slug: b.dataset.slug };
+      calState.team = t;
+      closeSheet();
+      toast('بيجيب ماتشات الفريق…');
+      await calLoadTeam(t);
+      calState.sel = calState.sel || todayYmd();
+      calPaint();
+      calDay(calState.sel);
+    });
+  };
+  paint();
+  $('#tpQ').oninput = (e) => paint(e.target.value);
+  $('#tpAll').onclick = () => { calState.team = null; calTeam.key = ''; calTeam.map = new Map(); closeSheet(); calPaint(); calDay(calState.sel); };
+}
+
+/* ---------- saved matches ---------- */
+function openSaved() {
+  const list = SAVED.list.slice().sort((a, b) => new Date(a.kick) - new Date(b.kick));
+  sheet(`<h3>الماتشات المحفوظة</h3>
+    ${list.length ? `<div class="saved-list">${list.map((s) => `<a class="saved-row" href="#/match/${esc(s.slug)}/${esc(s.id)}">
+      <span class="saved-d">${esc(fmtDay(s.kick))}<i>${esc(fmtTime(s.kick))}</i></span>
+      <span class="saved-t"><b>${esc(s.home)} × ${esc(s.away)}</b><i>${esc(s.league || '')}</i></span></a>`).join('')}</div>`
+      : `<div class="empty"><b>مفيش ماتشات محفوظة</b><span>دوس على النجمة جنب أي ماتش يتحفظ هنا.</span></div>`}
+    <button class="btn block" id="savedClose" style="margin-top:12px">قفل</button>`);
+  $('#savedClose').onclick = closeSheet;
+}
+
+/* ---------- the calendar view ---------- */
+route(/^calendar(?:\/(\d{8}))?$/, async (view, m) => {
   const sel = m[1] ? dateOfYmd(m[1]) : new Date();
   calState.y = sel.getFullYear();
   calState.m = sel.getMonth();
   calState.sel = ymdOf(sel);
+  clearInterval(calLiveTimer);
   view.innerHTML = `
-    <div class="cal-bar">
-      <button class="cal-nav" id="calPrev" aria-label="الشهر اللي فات"><svg viewBox="0 0 24 24"><path d="M9.5 5 16 12l-6.5 7"/></svg></button>
-      <b id="calTitle"></b>
-      <button class="cal-nav" id="calNext" aria-label="الشهر اللي جاي"><svg viewBox="0 0 24 24"><path d="M14.5 5 8 12l6.5 7"/></svg></button>
-      <button class="cal-jump" id="calTodayBtn">النهاردة</button>
-    </div>
-    <div class="cal-week">${WEEK_AR.map((w) => `<span>${w}</span>`).join('')}</div>
-    <div class="cal-grid" id="calGrid"></div>
-    <div class="cal-legend"><i></i> الرقم الصغير تحت اليوم = عدد ماتشاته</div>
+    <section class="cal-hero">
+      <div class="cal-bar">
+        <button class="cal-nav" id="calPrev" aria-label="الشهر اللي فات"><svg viewBox="0 0 24 24"><path d="M9.5 5 16 12l-6.5 7"/></svg></button>
+        <button class="cal-title" id="calTitleBtn"><b id="calTitle"></b><i id="calSub"></i></button>
+        <button class="cal-nav" id="calNext" aria-label="الشهر اللي جاي"><svg viewBox="0 0 24 24"><path d="M14.5 5 8 12l6.5 7"/></svg></button>
+      </div>
+      <div class="cal-tools">
+        <button class="cal-tool" id="calTodayBtn">النهاردة</button>
+        <button class="cal-tool" id="calTeamBtn"></button>
+        <button class="cal-tool" id="calSavedBtn"><svg viewBox="0 0 24 24"><path d="M12 3.6l2.5 5.4 5.9.8-4.3 4.1 1.1 5.9-5.2-2.8-5.2 2.8 1.1-5.9L3.6 9.8l5.9-.8z"/></svg><span>محفوظات</span><i class="badge" id="calSavedN" hidden></i></button>
+      </div>
+      <div class="cal-week">${WEEK_SHORT.map((w, i) => `<span title="${WEEK_AR[i]}">${w}</span>`).join('')}</div>
+      <div class="cal-grid" id="calGrid"></div>
+    </section>
     <div id="calDayOut" class="stack"></div>`;
   $('#calPrev').onclick = () => calShift(-1);
   $('#calNext').onclick = () => calShift(1);
   $('#calTodayBtn').onclick = () => {
     const d = new Date();
     calState.y = d.getFullYear(); calState.m = d.getMonth(); calState.sel = todayYmd();
-    calPaint();
+    calRunToken++; calPaint(); calDay(calState.sel);
   };
+  $('#calTitleBtn').onclick = openCalPicker;
+  $('#calTeamBtn').onclick = openTeamPicker;
+  $('#calSavedBtn').onclick = openSaved;
+  // swipe the grid to change months
+  let sx = null, sy = null;
+  const grid = $('#calGrid');
+  grid.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  grid.addEventListener('touchend', (e) => {
+    if (sx === null) return;
+    const dx = e.changedTouches[0].clientX - sx;
+    const dy = e.changedTouches[0].clientY - sy;
+    sx = null;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.6) calShift(dx < 0 ? 1 : -1);
+  }, { passive: true });
+  await calLoadIndex();
+  if (calState.team) await calLoadTeam(calState.team);
   calPaint();
+  await calDay(calState.sel);
 });
 
 /* ---------- TABLES ---------- */
@@ -742,7 +1168,7 @@ route(/^match\/([\w.]+)\/(\d+)$/, async (view, m) => {
         ${scoreLine}
         <div class="md-team">${crest(away.team, 'md-crest')}<b>${esc(teamAr(away.team?.displayName || ''))}</b></div>
       </div>
-      <div class="md-time">${isLive ? `<span class="pill live">${esc(statusAr(st))} ${esc(st.displayClock || '')}</span>` : esc(statusAr(st) || fmtDay(comp.date || ''))}
+      <div class="md-time">${isLive ? `<span class="pill live">${esc(statusAr(st))} ${arDigits(st.displayClock || '')}</span>` : esc(statusAr(st) || fmtDay(comp.date || ''))}
         ${venue ? ` · ${esc(venue)}` : ''}</div>
       <div style="display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap">
         <button class="btn" id="mdFavH">${isFav(home.team?.id) ? '⭐ في المفضلة' : '⭐ تابع ' + esc(teamAr(home.team?.displayName || ''))}</button>
@@ -805,12 +1231,12 @@ function renderEvents(sum) {
       const t = (d.type?.text || '').toLowerCase();
       const icon = t.includes('goal') ? '⚽' : t.includes('yellow') ? '🟨' : t.includes('red') ? '🟥' : t.includes('substitution') ? '🔁' : '';
       if (!icon) continue;
-      evs.push({ clock: (d.clock?.displayValue || ''), icon, who: (d.athletesIn || []).map((a) => a.displayName).join(' / '), what: eventAr(d.type?.text || ''), teamId: d.team?.id });
+      evs.push({ clock: arDigits(d.clock?.displayValue || ''), icon, who: (d.athletesIn || []).map((a) => a.displayName).join(' / '), what: eventAr(d.type?.text || ''), teamId: d.team?.id });
     }
   }
   if (!evs.length) return emptyBox('⏱️', 'مفيش أحداث لسه', 'أول ما الماتش يبدأ، الأهداف والكروت هتظهر هنا.');
   return `<div class="timeline">${evs.map((e) => `<div class="ev">
-    <span class="min">${esc(e.clock || '')}</span>
+    <span class="min">${arDigits(e.clock || '')}</span>
     <span><span class="who">${esc(e.who || e.what)}</span><br><span class="what">${esc(e.what)}</span></span>
     <span class="ic">${e.icon}</span></div>`).join('')}</div>`;
 }
@@ -822,7 +1248,7 @@ function renderLineups(sum) {
     const starters = (r.roster || []).filter((p) => p.starter);
     const bench = (r.roster || []).filter((p) => !p.starter);
     const team = r.team || {};
-    const pl = (p) => `<div class="pl"><span class="num">${esc(p.jersey || '')}</span><span>${esc(p.athlete?.displayName || '')}</span><span class="pos">${esc(p.position?.abbreviation || '')}</span></div>`;
+    const pl = (p) => `<div class="pl"><span class="num">${arNum(p.jersey || '')}</span><span>${esc(p.athlete?.displayName || '')}</span><span class="pos">${esc(p.position?.abbreviation || '')}</span></div>`;
     return `<div class="lineup-side">
       <h4>${crest(team)} ${esc(teamAr(team.displayName || ''))} ${r.formation ? `<span class="tiny muted">${esc(r.formation)}</span>` : ''}</h4>
       ${starters.map(pl).join('') || '<div class="tiny muted">مفيش بيانات</div>'}
@@ -852,7 +1278,7 @@ function renderStats(sum) {
     const va = num(a[k]), vb = num(b[k]);
     const tot = va + vb || 1;
     return `<div class="stats-row">
-        <div class="sl"><span>${esc(a[k] ?? '-')}</span><span class="muted">${esc(STAT_AR[k])}</span><span>${esc(b[k] ?? '-')}</span></div>
+        <div class="sl"><span>${a[k] === undefined ? '-' : arDigits(a[k])}</span><span class="muted">${esc(AR.stats[k] || STAT_AR[k])}</span><span>${b[k] === undefined ? '-' : arDigits(b[k])}</span></div>
         <div class="bar"><i class="h" style="width:${(va / tot) * 100}%"></i><i class="a" style="width:${(vb / tot) * 100}%"></i></div>
       </div>`;
   }).join('')}</div>`;
@@ -1074,7 +1500,7 @@ async function renderScorers(slug) {
       ${r.logo ? `<img src="${esc(r.logo)}" alt="" style="width:18px;height:18px;object-fit:contain">` : ''}
       <span style="display:grid;line-height:1.25"><b style="font-size:12.5px">${esc(r.name)}</b>
         <span class="tiny muted">${esc(r.team_ar || r.team)}${r.pos ? ' · ' + esc(r.pos) : ''}</span></span>
-      <span class="pos" style="font-size:13px;font-weight:900;color:var(--accent)">${esc(String(r.value))} <span style="font-size:9.5px;color:var(--muted)">${unit}</span></span>
+      <span class="pos" style="font-size:13px;font-weight:900;color:var(--accent)">${arNum(r.value)} <span style="font-size:9.5px;color:var(--muted)">${unit}</span></span>
     </a>`;
   return `<div class="sec-head"><h2>الهدافين</h2><span class="tiny muted">${esc(relTime(d.updated))}</span></div>
     <div class="card" style="padding:4px 12px">${(d.goals || []).map((r, i) => row(r, i, 'هدف')).join('')}</div>
@@ -1100,7 +1526,7 @@ async function loadSquad(slug, teamId) {
     el.innerHTML = keys.map((k) => `<div class="lineup-side">
         <h4>${esc(POS_AR[k] || 'لاعبين')} <span class="tiny muted">${groups[k].length}</span></h4>
         ${groups[k].sort((a, b) => Number(a.jersey || 99) - Number(b.jersey || 99)).map((a) => `<a class="pl" href="#/player/${slug}/${a.id}">
-          <span class="num">${esc(a.jersey || '')}</span><span>${esc(a.displayName || '')}</span>
+          <span class="num">${arNum(a.jersey || '')}</span><span>${esc(a.displayName || '')}</span>
           <span class="pos">${esc(arCountry(a.citizenship))}${a.age ? ' · ' + arNum(a.age) : ''}</span></a>`).join('')}
       </div>`).join('');
   } catch {
@@ -1139,14 +1565,14 @@ route(/^player\/([\w.]+)\/(\d+)$/, async (view, m) => {
       <div class="md-team" style="justify-items:center;gap:8px">
         <span class="crest-fb" style="width:74px;height:74px;font-size:24px">${esc(initials)}</span>
         <b style="font-size:19px">${esc(a.displayName || '')}</b>
-        <span class="tiny muted">${esc(arPos((a.position || {}).displayName || ''))}${a.jersey ? ' · رقم ' + esc(a.jersey) : ''}</span>
+        <span class="tiny muted">${esc(arPos((a.position || {}).displayName || ''))}${a.jersey ? ' · رقم ' + arNum(a.jersey) : ''}</span>
       </div>
       <div class="hero-stats" style="margin-top:16px">
-        <div class="hero-stat"><b>${esc(goals)}</b><span>أهداف</span></div>
-        <div class="hero-stat"><b>${esc(assists)}</b><span>صناعة</span></div>
+        <div class="hero-stat"><b>${arNum(goals)}</b><span>أهداف</span></div>
+        <div class="hero-stat"><b>${arNum(assists)}</b><span>صناعة</span></div>
         <div class="hero-stat"><b>${arNum(a.age)}</b><span>السن</span></div>
       </div>
-      <div class="tiny muted" style="margin-top:10px">${esc(arPos(a.position?.displayName || a.position?.abbreviation || ''))}${a.citizenship ? ' · ' + esc(arCountry(a.citizenship)) : ''}${a.jersey ? ' · رقم ' + esc(a.jersey) : ''}</div>
+      <div class="tiny muted" style="margin-top:10px">${esc(arPos(a.position?.displayName || a.position?.abbreviation || ''))}${a.citizenship ? ' · ' + esc(arCountry(a.citizenship)) : ''}${a.jersey ? ' · رقم ' + arNum(a.jersey) : ''}</div>
       ${team.id ? `<div style="margin-top:14px"><a class="btn" href="#/team/${slug}/${team.id}">
         ${team.logos?.[0]?.href ? `<img src="${esc(team.logos[0].href)}" alt="" style="width:20px;height:20px;object-fit:contain">` : ''}
         ${esc(teamAr(team.displayName || ''))}</a></div>` : ''}
@@ -1204,6 +1630,8 @@ async function boot() {
   setTimeout(() => $('#splash').classList.add('hide'), 520);
   setInterval(autoRefresh, 60000);
   setInterval(watchScores, 45000);
+  setInterval(checkReminders, 30000);
+  checkReminders();
   watchScores();
 }
 $('#btnTheme').onclick = () => { S.theme = S.theme === 'light' ? 'dark' : 'light'; localStorage.setItem('ck_theme', S.theme); applyTheme(); };
