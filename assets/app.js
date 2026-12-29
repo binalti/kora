@@ -413,7 +413,8 @@ const DAYS = [{ k: 0, label: 'النهاردة' }, { k: -1, label: 'امبارح
 let matchState = { day: 0, league: 'all' };
 route(/^matches$/, async (view) => {
   view.innerHTML = `
-    <div class="daytabs">${DAYS.map((d) => `<button data-day="${d.k}" class="${matchState.day === d.k ? 'on' : ''}">${d.label}</button>`).join('')}</div>
+    <div class="daytabs">${DAYS.map((d) => `<button data-day="${d.k}" class="${matchState.day === d.k ? 'on' : ''}">${d.label}</button>`).join('')}
+      <a class="cal-open" href="#/calendar"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.4"/><path d="M3.5 10h17M8 3.2v3.4M16 3.2v3.4"/></svg>يوم تاني</a></div>
     <div class="chips" id="mChips"></div>
     <div id="mList" class="stack">${skeletons(6)}</div>`;
   renderChips();
@@ -445,6 +446,168 @@ async function renderMatchList() {
     egyBlockHtml +
     blocks.map((b) => leagueBlock(b.slug, b.league, b.events, b.other)).join('');
 }
+
+/* ---------- CALENDAR ---------- */
+const WEEK_AR = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
+const calState = { y: new Date().getFullYear(), m: new Date().getMonth(), sel: null };
+const calCounts = new Map();   // ymd -> {n, t}
+const calDays = new Map();     // ymd -> blocks
+const p2 = (n) => String(n).padStart(2, '0');
+const ymdOf = (d) => `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}`;
+const dateOfYmd = (s) => new Date(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8));
+const todayYmd = () => ymdOf(new Date());
+const calTtl = (ymd) => (ymd < todayYmd() ? 3 * 864e5 : 12 * 6e4);
+
+function calLoadCounts(ym) {
+  try {
+    const o = JSON.parse(localStorage.getItem('ck_cal_' + ym) || '{}');
+    for (const k in o) if (!calCounts.has(k)) calCounts.set(k, o[k]);
+  } catch { }
+}
+function calSaveCounts(ym) {
+  const o = {};
+  for (const [k, v] of calCounts) if (k.slice(0, 6) === ym) o[k] = v;
+  try { localStorage.setItem('ck_cal_' + ym, JSON.stringify(o)); } catch { }
+}
+async function calCount(ymd) {
+  const hit = calCounts.get(ymd);
+  if (hit && Date.now() - hit.t < calTtl(ymd)) return hit.n;
+  try {
+    const d = await api(`${ESPN}/all/scoreboard?dates=${ymd}&limit=1000`, 6e4);
+    const n = (d.events || []).length;
+    calCounts.set(ymd, { n, t: Date.now() });
+    return n;
+  } catch {
+    calCounts.set(ymd, { n: null, t: Date.now() });
+    return null;
+  }
+}
+function calApply(ymd) {
+  const el = $(`#calGrid [data-ymd="${ymd}"]`);
+  if (!el) return;
+  const hit = calCounts.get(ymd);
+  const c = el.querySelector('.c');
+  el.classList.toggle('today', ymd === todayYmd());
+  el.classList.toggle('on', ymd === calState.sel);
+  if (!hit || hit.n === null || hit.n === undefined) { c.hidden = true; el.classList.remove('none', 'has'); return; }
+  el.classList.toggle('has', hit.n > 0);
+  el.classList.toggle('none', hit.n === 0);
+  c.textContent = hit.n > 99 ? '99+' : hit.n;
+  c.hidden = hit.n === 0;
+}
+let calRun = 0;
+async function calLoadMonth() {
+  const run = ++calRun;
+  const ym = `${calState.y}${p2(calState.m + 1)}`;
+  const dim = new Date(calState.y, calState.m + 1, 0).getDate();
+  const days = [];
+  for (let d = 1; d <= dim; d++) days.push(`${ym}${p2(d)}`);
+  calLoadCounts(ym);
+  days.forEach(calApply);
+  // load nearest-to-today first so the useful days fill in fast
+  const t = todayYmd();
+  const q = days.slice().sort((a, b) => Math.abs(+a - +t) - Math.abs(+b - +t));
+  let i = 0;
+  const worker = async () => {
+    while (i < q.length) {
+      const ymd = q[i++];
+      if (run !== calRun) return;
+      const hit = calCounts.get(ymd);
+      if (!hit || Date.now() - hit.t > calTtl(ymd)) await calCount(ymd);
+      if (run !== calRun) return;
+      calApply(ymd);
+    }
+  };
+  await Promise.all([worker(), worker(), worker(), worker(), worker()]);
+  if (run === calRun) calSaveCounts(ym);
+}
+function calShift(delta) {
+  const d = new Date(calState.y, calState.m + delta, 1);
+  calState.y = d.getFullYear(); calState.m = d.getMonth();
+  calState.sel = ymdOf(d);
+  calPaint();
+}
+function calPaint() {
+  const grid = $('#calGrid');
+  if (!grid) return;
+  const { y, m } = calState;
+  $('#calTitle').textContent = `${MONTHS_AR[m]} ${y}`;
+  const startDow = new Date(y, m, 1).getDay();
+  const dim = new Date(y, m + 1, 0).getDate();
+  const cells = [];
+  for (let i = 0; i < startDow; i++) cells.push('<div class="cal-cell empty"></div>');
+  for (let d = 1; d <= dim; d++) {
+    const ymd = `${y}${p2(m + 1)}${p2(d)}`;
+    cells.push(`<button class="cal-cell" data-ymd="${ymd}" aria-label="${d} ${MONTHS_AR[m]}"><b>${d}</b><i class="c" hidden></i></button>`);
+  }
+  grid.innerHTML = cells.join('');
+  grid.querySelectorAll('[data-ymd]').forEach((b) => { b.onclick = () => calPick(b.dataset.ymd); });
+  calLoadMonth();
+  calDay(calState.sel || todayYmd());
+}
+async function calPick(ymd) {
+  calState.sel = ymd;
+  $$('#calGrid [data-ymd]').forEach((b) => b.classList.toggle('on', b.dataset.ymd === ymd));
+  await calDay(ymd);
+  const head = $('#calDayHead');
+  if (head) head.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+async function calDay(ymd) {
+  const out = $('#calDayOut');
+  if (!out) return;
+  const dt = dateOfYmd(ymd);
+  const now = new Date();
+  const off = Math.round((dateOfYmd(ymd) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / DAY);
+  const label = fmtDay(dt.toISOString());
+  out.innerHTML = `<div class="sec-head" id="calDayHead" style="margin-top:14px"><h2>${esc(label)}</h2>
+      ${off === 0 ? '<span class="pill live">النهاردة</span>' : ''}</div>
+    <div class="stack" id="calDayList">${skeletons(4)}</div>`;
+  const list = $('#calDayList');
+  let blocks = calDays.get(ymd);
+  if (!blocks) {
+    try { blocks = await dayMatches(ymd); } catch { blocks = []; }
+    if (calDays.size > 6) calDays.delete(calDays.keys().next().value);
+    calDays.set(ymd, blocks);
+  }
+  if (!$('#calDayList')) return;
+  const order = new Map(S.leagues.map((l) => [l.slug, l.order]));
+  blocks.sort((a, b) => (order.get(a.slug) ?? 99) - (order.get(b.slug) ?? 99));
+  const total = blocks.reduce((n, b) => n + b.events.length, 0);
+  const hasEgy = blocks.some((b) => String(b.league?.ar || '').includes('مصري'));
+  const egyHtml = !hasEgy && off >= -1 && off <= 1 ? egyBlock(off) : '';
+  if (!total && !egyHtml) {
+    list.innerHTML = emptyBox('🗓️', 'مفيش ماتشات في اليوم ده', 'اختار يوم تاني من التقويم فوق، أو ارجع للنهاردة.');
+    return;
+  }
+  list.innerHTML = `<div class="tiny muted" style="margin:0 2px 6px">${total} ماتش</div>` + egyHtml +
+    blocks.map((b) => leagueBlock(b.slug, b.league, b.events, b.other)).join('');
+}
+
+route(/^calendar(?:\/(\d{8}))?$/, (view, m) => {
+  const sel = m[1] ? dateOfYmd(m[1]) : new Date();
+  calState.y = sel.getFullYear();
+  calState.m = sel.getMonth();
+  calState.sel = ymdOf(sel);
+  view.innerHTML = `
+    <div class="cal-bar">
+      <button class="cal-nav" id="calPrev" aria-label="الشهر اللي فات"><svg viewBox="0 0 24 24"><path d="M9.5 5 16 12l-6.5 7"/></svg></button>
+      <b id="calTitle"></b>
+      <button class="cal-nav" id="calNext" aria-label="الشهر اللي جاي"><svg viewBox="0 0 24 24"><path d="M14.5 5 8 12l6.5 7"/></svg></button>
+      <button class="cal-jump" id="calTodayBtn">النهاردة</button>
+    </div>
+    <div class="cal-week">${WEEK_AR.map((w) => `<span>${w}</span>`).join('')}</div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-legend"><i></i> الرقم الصغير تحت اليوم = عدد ماتشاته</div>
+    <div id="calDayOut" class="stack"></div>`;
+  $('#calPrev').onclick = () => calShift(-1);
+  $('#calNext').onclick = () => calShift(1);
+  $('#calTodayBtn').onclick = () => {
+    const d = new Date();
+    calState.y = d.getFullYear(); calState.m = d.getMonth(); calState.sel = todayYmd();
+    calPaint();
+  };
+  calPaint();
+});
 
 /* ---------- TABLES ---------- */
 route(/^tables$/, (view) => {
