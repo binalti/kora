@@ -36,6 +36,19 @@ def norm(name):
     return name.strip()
 
 
+# FilGoal spells a few clubs long/with tatweel; show the short familiar name.
+NAME_FIX = {
+    'م.السـويس بتروجت': 'بتروجت',
+    'م.السويس بتروجت': 'بتروجت',
+    'الشرقية إنبي': 'إنبي',
+}
+
+
+def display_name(name):
+    n = norm(name)
+    return NAME_FIX.get(n, n)
+
+
 def ld_events(html):
     out = []
     for b in re.findall(r'<script type="application/ld\+json">([\s\S]*?)</script>', html):
@@ -122,6 +135,9 @@ def parse_days(html):
                 m['start'] = ev['start']
                 if ev['venue']:
                     m['venue'] = ev['venue']
+        for m in matches:
+            m['home'] = display_name(m['home'])
+            m['away'] = display_name(m['away'])
         days[iso] = matches
     return days
 
