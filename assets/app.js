@@ -1180,6 +1180,8 @@ route(/^match\/([\w.]+)\/(\d+)$/, async (view, m) => {
       <button class="on" data-t="events">الأحداث</button>
       <button data-t="lineups">التشكيل</button>
       <button data-t="stats">الإحصائيات</button>
+      <button data-t="h2h">المواجهات</button>
+      <button data-t="pred">التوقع</button>
       <button data-t="tv">المشاهدة</button>
     </div>
     <div id="mdBody"></div>`;
@@ -1194,11 +1196,79 @@ route(/^match\/([\w.]+)\/(\d+)$/, async (view, m) => {
     if (t === 'events') body.innerHTML = renderEvents(sum);
     else if (t === 'lineups') body.innerHTML = renderLineups(sum);
     else if (t === 'stats') body.innerHTML = renderStats(sum);
+    else if (t === 'h2h') body.innerHTML = renderH2H(sum);
+    else if (t === 'pred') body.innerHTML = renderPrediction(sum, home, away);
     else body.innerHTML = renderTv(tv, lg);
   };
-  tabs.forEach((b) => b.onclick = () => show(b.dataset.t));
-  show('events');
+  mdState.tab = mdState.tab || 'events';
+  tabs.forEach((b) => b.onclick = () => { mdState.tab = b.dataset.t; show(b.dataset.t); });
+  show(mdState.tab);
+  clearInterval(mdLiveTimer);
+  if (state === 'in') {
+    mdLiveTimer = setInterval(async () => {
+      if (document.visibilityState !== 'visible' || !location.hash.startsWith('#/match/')) return;
+      const y = window.scrollY;
+      await go();
+      window.scrollTo(0, y);
+    }, 45000);
+  }
 });
+
+let mdState = { slug: '', id: '', tab: 'events' };
+let mdLiveTimer = null;
+
+function renderH2H(sum) {
+  const lf = sum?.lastFiveGames || [];
+  const ss = sum?.seasonseries || [];
+  const teamBlock = (t) => {
+    const team = t.team || {};
+    const evs = (t.events || []).slice(0, 5);
+    if (!evs.length) return '';
+    return `<div class="h2h-team">
+      <h4>${crest(team)} <span>${esc(teamAr(team.displayName || ''))}</span> <span class="tiny muted">آخر ${arNum(evs.length)}</span></h4>
+      ${evs.map((e) => {
+      const cs = e.competitions?.[0]?.competitors || [];
+      const home = cs.find((x) => x.homeAway === 'home') || cs[0] || {};
+      const away = cs.find((x) => x.homeAway === 'away') || cs[1] || {};
+      const me = cs.find((c) => String(c.team?.id) === String(team.id));
+      const win = !!me?.winner;
+      return `<div class="h2h-row"><span class="h2h-res ${win ? 'w' : 'l'}">${win ? 'ف' : 'خ'}</span>
+        <span class="h2h-line">${esc(teamAr(home.team?.displayName || ''))} <b>${arNum(home.score)} - ${arNum(away.score)}</b> ${esc(teamAr(away.team?.displayName || ''))}</span>
+        <i class="tiny muted">${esc(fmtDay(e.date || ''))}</i></div>`;
+    }).join('')}
+    </div>`;
+  };
+  const blocks = lf.map(teamBlock).filter(Boolean).join('');
+  const series = ss.length ? `<div class="h2h-team"><h4>سجل المواجهات بين الفريقين</h4>
+      ${ss.slice(0, 6).map((x) => `<div class="h2h-row"><span class="h2h-res n">•</span>
+        <span class="h2h-line">${esc(x.summary || x.name || '')}</span>
+        <i class="tiny muted">${esc(arDate(x.date || x.year || ''))}</i></div>`).join('')}</div>` : '';
+  if (!blocks && !series) return emptyBox('🤝', 'مفيش مواجهات سابقة', 'البيانات مش متاحة للماتش ده.');
+  return `<div class="stack">${blocks}${series}</div>`;
+}
+
+function renderPrediction(sum, home, away) {
+  const pc = (sum?.pickcenter || [])[0];
+  const imp = (o) => {
+    const v = Number(o?.moneyLine ?? o?.moneyline ?? o?.value);
+    if (!v) return null;
+    return v > 0 ? 100 / (v + 100) : Math.abs(v) / (Math.abs(v) + 100);
+  };
+  const h = imp(pc?.homeTeamOdds), d = imp(pc?.drawOdds), a = imp(pc?.awayTeamOdds);
+  if (h === null && a === null) return emptyBox('📈', 'التوقع مش متاح', 'مفيش أرقام معلنة للماتش ده.');
+  const tot = (h || 0) + (d || 0) + (a || 0) || 1;
+  const hp = Math.round(((h || 0) / tot) * 100), dp = Math.round(((d || 0) / tot) * 100), ap = 100 - hp - dp;
+  return `<div class="card" style="padding:16px">
+    <div class="tiny muted" style="margin-bottom:10px">احتمالات مبنية على أرقام المراهنات المعلنة — تقدير إحصائي مش نتيجة مؤكدة.</div>
+    <div class="pred-bar"><i class="h" style="width:${hp}%"></i><i class="d" style="width:${dp}%"></i><i class="a" style="width:${ap}%"></i></div>
+    <div class="pred-legend">
+      <span><b>${arNum(hp)}٪</b> ${esc(teamAr(home.team?.displayName || ''))}</span>
+      <span><b>${arNum(dp)}٪</b> تعادل</span>
+      <span><b>${arNum(ap)}٪</b> ${esc(teamAr(away.team?.displayName || ''))}</span>
+    </div>
+    ${pc?.provider?.name ? `<div class="tiny muted" style="margin-top:12px;text-align:center">المصدر: ${esc(pc.provider.name)}</div>` : ''}
+  </div>`;
+}
 
 const EVENT_AR = {
   'goal': 'هدف', 'own goal': 'هدف في مرماه', 'penalty - scored': 'هدف من ركلة جزاء', 'penalty': 'ركلة جزاء',
