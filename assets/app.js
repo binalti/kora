@@ -1766,8 +1766,8 @@ route(/^videos$/, (view) => {
   ];
   const channels = [
     { n: 'beIN SPORTS', d: 'القناة الرسمية على يوتيوب', u: 'https://www.youtube.com/@beINSPORTS' },
-    { n: 'قناة الأهلي', d: 'القناة الرسمية للنادي الأهلي', u: 'https://www.youtube.com/@AlAhlySC' },
-    { n: 'قناة الزمالك', d: 'القناة الرسمية لنادي الزمالك', u: 'https://www.youtube.com/@ZamalekSC' },
+    { n: 'قناة الأهلي', d: 'القناة الرسمية للنادي الأهلي', u: 'https://www.youtube.com/@Alahly' },
+    { n: 'قناة الزمالك', d: 'القناة الرسمية لنادي الزمالك', u: 'https://www.youtube.com/@zamalektv' },
     { n: 'FIFA', d: 'القناة الرسمية للفيفا', u: 'https://www.youtube.com/@FIFA' },
     { n: 'UEFA', d: 'القناة الرسمية للاتحاد الأوروبي', u: 'https://www.youtube.com/@UEFA' },
     { n: 'الدوري الإنجليزي', d: 'القناة الرسمية للبريميرليغ', u: 'https://www.youtube.com/@premierleague' },
