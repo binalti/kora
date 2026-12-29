@@ -955,7 +955,7 @@ function openTeamPicker() {
     if (!query && favs.length) list = [...favs, ...S.teams.filter((t) => !favs.some((f) => String(f.id) === String(t.id)))];
     $('#tpList').innerHTML = list.slice(0, 60).map((t) => `<button class="tp-row" data-id="${esc(t.id)}" data-slug="${esc(t.slug)}" data-name="${esc(t.name)}">
       ${t.logo ? `<img src="${esc(t.logo)}" alt="" loading="lazy">` : `<span class="crest-fb">${esc((t.name || '?').slice(0, 3))}</span>`}
-      <b>${esc(t.name_ar || t.name)}</b><span class="tiny muted">${esc(t.name || '')}</span></button>`).join('')
+      <b>${esc(t.name_ar || arName(t.name))}</b><span class="tiny muted">${esc(leagueAr((S.leagues.find((l) => l.slug === t.slug) || {}).name_en || (S.leagues.find((l) => l.slug === t.slug) || {}).ar || ''))}</span></button>`).join('')
       || '<div class="empty"><b>مفيش نتايج</b><span>جرّب اسم تاني.</span></div>';
     $$('#tpList .tp-row').forEach((b) => b.onclick = async () => {
       const t = S.teams.find((x) => String(x.id) === b.dataset.id) || { id: b.dataset.id, name: b.dataset.name, slug: b.dataset.slug };
