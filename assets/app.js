@@ -237,7 +237,7 @@ function egyBlock(offset = 0) {
   const list = egyFor(offset);
   if (!list.length) return '';
   return `<div class="league-block">
-    <div class="league-head"><span style="font-size:15px">🇪🇬</span><span>الدوري المصري</span><span class="flag">FilGoal</span></div>
+    <div class="league-head"><span style="font-size:15px">🇪🇬</span><span>الدوري المصري</span><span class="flag">فيلجول</span></div>
     ${list.map(fgCard).join('')}
   </div>`;
 }
@@ -1169,7 +1169,7 @@ function renderEgypt(view) {
   const days = [{ o: -1, t: 'امبارح' }, { o: 0, t: 'النهاردة' }, { o: 1, t: 'بكرة' }];
   for (const d of days) {
     if (!egyFor(d.o).length) continue;
-    view.innerHTML += `<div class="sec" style="margin-top:6px"><div class="sec-head"><h2>ماتشات ${d.t}</h2><span class="tiny muted">FilGoal</span></div><div class="stack">${egyBlock(d.o)}</div></div>`;
+    view.innerHTML += `<div class="sec" style="margin-top:6px"><div class="sec-head"><h2>ماتشات ${d.t}</h2><span class="tiny muted">فيلجول</span></div><div class="stack">${egyBlock(d.o)}</div></div>`;
   }
   view.innerHTML += `<div class="sec-head"><h2>جدول الترتيب</h2><span class="tiny muted">آخر تحديث ${esc(arDate(e?.updated || ''))}</span></div><div class="card" style="overflow-x:auto">
     <table class="tbl">
@@ -1767,9 +1767,9 @@ route(/^settings$/, (view) => {
     <div class="row"><div class="r-t"><b>الإحصائيات</b><span>هدافين وصنّاع وأقوى هجوم ودفاع</span></div><a class="btn" href="#/stats">افتح</a></div>
     <div class="row"><div class="r-t"><b>المفضلة</b><span>${S.favs.length} فريق متابع</span></div><a class="btn" href="#/favs">افتح</a></div>
     <div class="row"><div class="r-t"><b>تحديث البيانات</b><span>امسح الكاش وحدّث النتايج والأخبار</span></div><button class="btn" id="btnClear">تحديث</button></div>
-    <div class="row"><div class="r-t"><b>عن التطبيق</b><span>كوستاليكا كورة — ماتشات، نتايج، جداول وأخبار. بيانات الماتشات من ESPN، الأخبار من مصادر عربية رسمية، وجدول الدوري المصري من ويكيبيديا.</span></div></div>
+    <div class="row"><div class="r-t"><b>عن التطبيق</b><span>كوستاليكا كورة — ماتشات، نتايج، جداول وأخبار. بيانات الماتشات من مصدر رياضي عالمي، الأخبار من مصادر عربية رسمية، وجدول الدوري المصري من فيلجول وويكيبيديا. صور اللاعبين من ويكيبيديا برخصة حرة (CC).</span></div></div>
     <div class="notice" style="margin-top:12px">📱 <span>التطبيق بيشتغل من المتصفح مباشرة ومن غير تسجيل دخول. إشعارات الموبايل الحقيقية (وانت بره التطبيق) بتحتاج نسخة APK.</span></div>
-    <div class="tiny muted" style="text-align:center;margin-top:16px">COSTALIKA KORA · الإصدار 1.0</div>`;
+    <div class="tiny muted" style="text-align:center;margin-top:16px">كوستاليكا كورة · الإصدار ١.٠</div>`;
   const flip = (key, el) => {
     const cur = notifPref(key);
     localStorage.setItem('ck_np_' + key, cur ? '0' : '1');
@@ -1818,7 +1818,7 @@ const COUNTRY_AR = {
   'North Macedonia': 'مقدونيا الشمالية', 'Montenegro': 'الجبل الأسود', 'Kosovo': 'كوسوفو', 'Armenia': 'أرمينيا',
 };
 const arPos = (p) => POS_FULL_AR[p] || p || '';
-const arCountry = (c) => COUNTRY_AR[c] || c || '';
+const arCountry = (c) => COUNTRY_AR[c] || (c && !/[\u0600-\u06FF]/.test(c) ? translit(c) : c) || '';
 
 const POS_AR = { G: 'حراسة', GK: 'حراسة', D: 'دفاع', M: 'وسط', F: 'هجوم', '': 'لاعب' };
 
