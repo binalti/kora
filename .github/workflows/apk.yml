@@ -28,7 +28,7 @@ jobs:
           /tmp/gradle-8.7/bin/gradle assembleDebug --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: costarica-kora-apk
+          name: kora-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
       - name: Publish release
         env:
@@ -36,5 +36,5 @@ jobs:
         run: |
           gh release delete apk -y --cleanup-tag || true
           gh release create apk android/app/build/outputs/apk/debug/app-debug.apk \
-            -t "COSTARICA KORA APK" \
+            -t "COSTALIKA KORA APK" \
             -n "Android APK — ${{ github.sha }}"
