@@ -99,7 +99,8 @@ function arName(name) {
 function teamAr(name) { return arName(name); }
 function playerAr(name) {
   if (!name) return '';
-  if (AR.players && AR.players[name]) return AR.players[name].replace(/\s*\([^)]*\)\s*$/, '');
+  const hit = AR.players && AR.players[name];
+  if (hit && !/[A-Za-z]/.test(hit)) return hit.replace(/\s*\([^)]*\)\s*$/, '');
   if (/[\u0600-\u06FF]/.test(name) && !/[A-Za-z]/.test(name)) return name;
   const words = String(name).split(/\s+/).map((w) => translit(w) || '');
   let out = words.join(' ').trim();
