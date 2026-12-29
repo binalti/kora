@@ -66,7 +66,9 @@ b,strong{font-weight:800}
   border-bottom:1px solid var(--line);
 }
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
-.brand-mark{width:40px;height:40px;flex:0 0 40px;filter:drop-shadow(0 4px 14px rgba(0,226,122,.28))}
+.brand-mark{width:40px;height:40px;flex:0 0 40px;border-radius:11px;overflow:hidden;
+  box-shadow:0 4px 16px rgba(0,0,0,.45)}
+.brand-mark img{width:100%;height:100%;object-fit:cover;border-radius:11px}
 .brand-text{display:grid;line-height:1.15;min-width:0}
 .brand-text b{font-size:16.5px;font-weight:900;letter-spacing:-.2px;white-space:nowrap}
 .brand-text i{font-size:9px;letter-spacing:2.2px;font-style:normal;font-weight:800;
@@ -104,6 +106,15 @@ html[data-theme="light"] .hero{background:
 .hero::after{content:"";position:absolute;inset:0;pointer-events:none;
   background-image:radial-gradient(rgba(255,255,255,.055) 1px, transparent 1px);background-size:16px 16px;opacity:.5}
 .hero-top{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+/* cover hero (brand banner) */
+.hero-cover{padding:0;overflow:hidden}
+.hero-shot{position:relative;line-height:0}
+.hero-shot img{width:100%;height:auto;display:block;aspect-ratio:16/9;object-fit:cover;object-position:center}
+.hero-shot::after{content:"";position:absolute;inset:auto 0 0;height:42%;
+  background:linear-gradient(0deg,var(--card) 4%,color-mix(in srgb,var(--card) 55%,transparent) 55%,transparent)}
+.hero-cover .hero-sub{margin:14px 16px 0;position:relative}
+.hero-cover .hero-stats{margin:14px 16px 18px}
+
 .hero-brand{display:flex;align-items:center;gap:13px;min-width:0}
 .hero-mark{width:54px;height:54px;flex:0 0 54px;filter:drop-shadow(0 6px 18px rgba(0,226,122,.35))}
 .hero-kicker{font-size:11px;color:var(--accent);font-weight:800;letter-spacing:1.6px;margin-bottom:5px}
