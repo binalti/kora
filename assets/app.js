@@ -66,6 +66,8 @@ function statusAr(st) {
   return STATUS_AR[d] || (st?.type?.state === 'post' ? 'انتهت' : d);
 }
 const AR = { teams: {}, leagues: {}, stats: {}, players: {} };
+let PHOTOS = {};
+const photoOf = (name) => (name && PHOTOS[name]) || '';
 const CLUB_SUFFIX = /\s+(FC|AFC|CF|SC|AC|SV|VfL|FSV|CD|CA|CS|UD|RC|AS|US|SS|BK|IF|FF|KSV|SK)$/i;
 const TR_MAP = [
   ['tch','تش'],['sch','ش'],['ch','تش'],['sh','ش'],['th','ث'],['ph','ف'],['kh','خ'],['gh','غ'],['ck','ك'],['qu','كو'],
@@ -181,6 +183,10 @@ async function loadStatic() {
   try {
     const rp = await j('data/ar-players.json');
     if (rp && rp.players) AR.players = rp.players;
+  } catch { }
+  try {
+    const pp = await j('data/player-photos.json');
+    if (pp && pp.photos) PHOTOS = pp.photos;
   } catch { }
   S.leagues = lg || [];
   S.tables = tb || {};
@@ -1338,8 +1344,9 @@ function playerChip(p, team, side) {
   const name = playerAr(p.athlete?.displayName || '');
   const short = name.split(' ').slice(-1)[0] || name;
   const initials = name.split(' ').map((w) => w[0]).slice(0, 2).join('');
+  const img = photoOf(p.athlete?.displayName || '');
   return `<div class="pchip ${side}">
-    <div class="pav"><span class="pini">${esc(initials)}</span><b class="pnum">${arNum(p.jersey || '')}</b></div>
+    <div class="pav ${img ? 'has-img' : ''}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.parentNode.classList.remove('has-img');this.remove()">` : ''}<span class="pini">${esc(initials)}</span><b class="pnum">${arNum(p.jersey || '')}</b></div>
     <span class="pname">${esc(short)}</span>
   </div>`;
 }
@@ -1388,6 +1395,7 @@ function renderLineups(sum) {
       ${list.map((p) => `<div class="brow"><span class="bnum">${arNum(p.jersey || '')}</span>
         <span class="bname">${esc(playerAr(p.athlete?.displayName || ''))}</span>
         <span class="bpos">${esc(arPos(p.position?.name || p.position?.abbreviation || ''))}</span></div>`).join('')}
+      <div class="tiny muted" style="margin-top:8px">صور اللاعبين من ويكيبيديا (رخصة CC)</div>
     </div>`;
   };
   return `<div class="pitchwrap">

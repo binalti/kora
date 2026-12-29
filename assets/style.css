@@ -528,3 +528,8 @@ html[data-theme="light"] .md-team img{filter:none}
   place-items:center;font-size:10px;font-weight:900;color:var(--txt2)}
 .bname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bpos{font-size:10px;color:var(--muted);flex:0 0 auto}
+
+/* player photos */
+.pav.has-img{background:#0b1218;overflow:hidden}
+.pav.has-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.pav.has-img .pini{display:none}
