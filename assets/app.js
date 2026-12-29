@@ -16,6 +16,12 @@ const S = {
 const EGY_LEAGUE = { slug: 'egy.1', ar: 'الدوري المصري', country: 'مصر', group: 'عربي', order: 0, logo: '', egy: true };
 
 /* ---------- utils ---------- */
+// hide any broken crest/logo instead of showing a broken-image icon
+document.addEventListener('error', (e) => {
+  const t = e.target;
+  if (t && t.tagName === 'IMG') t.style.visibility = 'hidden';
+}, true);
+
 const arNum = (n) => (n === null || n === undefined || n === '' ? '-' : String(n));
 function dayKey(d) {
   const x = new Date(d);
@@ -718,7 +724,7 @@ const NEWS_FILTERS = [
 ];
 let newsFilter = 'all';
 route(/^news$/, (view) => {
-  view.innerHTML = `<div class="sec-head" style="margin-top:4px"><h2>أخبار الكورة</h2><span class="tiny muted">${S.news.length ? relTime(S.news[0].date) : ''}</span></div>
+  view.innerHTML = `<div class="sec-head" style="margin-top:4px"><h2>أخبار الكورة</h2><span class="tiny muted">${S.news.length ? 'آخر تحديث ' + relTime(S.news[0].date) : ''}</span></div>
     <div class="chips" id="nChips">${NEWS_FILTERS.map((f) => `<button class="chip ${newsFilter === f.k ? 'on' : ''}" data-k="${f.k}">${f.label}</button>`).join('')}</div>
     <div id="nList" class="stack"></div>`;
   const paint = () => {
