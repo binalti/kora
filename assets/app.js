@@ -1219,7 +1219,8 @@ let mdLiveTimer = null;
 
 function renderH2H(sum) {
   const lf = sum?.lastFiveGames || [];
-  const ss = sum?.seasonseries || [];
+  const ss = (sum?.seasonseries || [])[0];
+  const RES = { W: ['ف', 'w'], D: ['ت', 'n'], L: ['خ', 'l'] };
   const teamBlock = (t) => {
     const team = t.team || {};
     const evs = (t.events || []).slice(0, 5);
@@ -1227,22 +1228,29 @@ function renderH2H(sum) {
     return `<div class="h2h-team">
       <h4>${crest(team)} <span>${esc(teamAr(team.displayName || ''))}</span> <span class="tiny muted">آخر ${arNum(evs.length)}</span></h4>
       ${evs.map((e) => {
-      const cs = e.competitions?.[0]?.competitors || [];
-      const home = cs.find((x) => x.homeAway === 'home') || cs[0] || {};
-      const away = cs.find((x) => x.homeAway === 'away') || cs[1] || {};
-      const me = cs.find((c) => String(c.team?.id) === String(team.id));
-      const win = !!me?.winner;
-      return `<div class="h2h-row"><span class="h2h-res ${win ? 'w' : 'l'}">${win ? 'ف' : 'خ'}</span>
-        <span class="h2h-line">${esc(teamAr(home.team?.displayName || ''))} <b>${arNum(home.score)} - ${arNum(away.score)}</b> ${esc(teamAr(away.team?.displayName || ''))}</span>
-        <i class="tiny muted">${esc(fmtDay(e.date || ''))}</i></div>`;
+      const pair = RES[e.gameResult] || ['•', 'n'];
+      const opp = e.opponent?.displayName || '';
+      const sc = String(e.score || '').split('-').map(arDigits).join(' - ');
+      const where = e.atVs === '@' ? 'بره' : 'على أرضه';
+      return `<div class="h2h-row"><span class="h2h-res ${pair[1]}">${pair[0]}</span>
+        <span class="h2h-line">${esc(teamAr(opp))} <b>${sc}</b> <span class="tiny muted">${where}</span></span>
+        <i class="tiny muted">${esc(fmtDay(e.gameDate || ''))}</i></div>`;
     }).join('')}
     </div>`;
   };
   const blocks = lf.map(teamBlock).filter(Boolean).join('');
-  const series = ss.length ? `<div class="h2h-team"><h4>سجل المواجهات بين الفريقين</h4>
-      ${ss.slice(0, 6).map((x) => `<div class="h2h-row"><span class="h2h-res n">•</span>
-        <span class="h2h-line">${esc(x.summary || x.name || '')}</span>
-        <i class="tiny muted">${esc(arDate(x.date || x.year || ''))}</i></div>`).join('')}</div>` : '';
+  let series = '';
+  if (ss) {
+    const evs = (ss.events || []).slice().reverse().slice(0, 6);
+    series = `<div class="h2h-team"><h4>المواجهات المباشرة بين الفريقين</h4>
+      ${evs.map((e) => {
+      const cs = e.competitions?.[0]?.competitors || [];
+      const h = cs.find((x) => x.homeAway === 'home') || cs[0] || {};
+      const a2 = cs.find((x) => x.homeAway === 'away') || cs[1] || {};
+      const line = h.team ? `${teamAr(h.team.displayName || '')} ${arNum(h.score)} - ${arNum(a2.score)} ${teamAr(a2.team?.displayName || '')}` : 'مواجهة سابقة';
+      return `<div class="h2h-row"><span class="h2h-res n">•</span><span class="h2h-line">${esc(line)}</span><i class="tiny muted">${esc(fmtDay(e.date || ''))}</i></div>`;
+    }).join('')}</div>`;
+  }
   if (!blocks && !series) return emptyBox('🤝', 'مفيش مواجهات سابقة', 'البيانات مش متاحة للماتش ده.');
   return `<div class="stack">${blocks}${series}</div>`;
 }
