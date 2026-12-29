@@ -24,6 +24,8 @@ jobs:
         run: python3 tools/filgoal.py || echo "filgoal step failed, keeping previous feed"
       - name: Build data
         run: node tools/build-data.mjs
+      - name: Egyptian table with real crests (FilGoal)
+        run: python3 tools/filgoal_standings.py || echo "standings step failed, keeping previous table"
       - name: Commit if changed
         run: |
           git config user.name "costarica-bot"
