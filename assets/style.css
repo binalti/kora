@@ -110,8 +110,8 @@ html[data-theme="light"] .hero{background:
 .hero-cover{padding:0;overflow:hidden}
 .hero-shot{position:relative;line-height:0}
 .hero-shot img{width:100%;height:auto;display:block;aspect-ratio:16/9;object-fit:cover;object-position:center}
-.hero-shot::after{content:"";position:absolute;inset:auto 0 0;height:42%;
-  background:linear-gradient(0deg,var(--card) 4%,color-mix(in srgb,var(--card) 55%,transparent) 55%,transparent)}
+.hero-shot::after{content:"";position:absolute;inset:auto 0 0;height:22%;
+  background:linear-gradient(0deg,color-mix(in srgb,var(--card) 85%,transparent) 2%,transparent)}
 .hero-cover .hero-sub{margin:14px 16px 0;position:relative}
 .hero-cover .hero-stats{margin:14px 16px 18px}
 
