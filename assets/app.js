@@ -75,7 +75,7 @@ const TR_MAP = [
   ['w','و'],['x','كس'],['y','ي'],['z','ز'],['é','ي'],['á','ا'],['í','ي'],['ó','و'],['ú','و'],['ñ','ني'],['ç','س'],['ã','ا'],['õ','و'],['ø','و'],['å','ا'],['ä','ا'],['ö','و'],['ü','و'],
 ];
 function translit(word) {
-  let w = word.toLowerCase().replace(/[^a-zéáíóúñçãõøåäöü' ]/g, '');
+  let w = word.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z' ]/g, '');
   const out = w.split(' ').map((word2) => {
     let x = word2;
     if (x.length > 3 && x.endsWith('e') && !/[aeiou]$/.test(x.slice(-2, -1))) x = x.slice(0, -1);
@@ -1374,7 +1374,7 @@ function renderLineups(sum) {
   const aSide = pitchSide(awayR, 'away');
   const head = (r, side) => `<div class="pthead ${side}">
       ${crest(r.team)}<b>${esc(teamAr(r.team?.displayName || ''))}</b>
-      ${r.formation ? `<span class="pf">${esc(arDigits(String(r.formation).split('').join('')))}</span>` : ''}
+      ${r.formation ? `<span class="pf" dir="ltr">${esc(arDigits(String(r.formation)))}</span>` : ''}
     </div>`;
   const bench = (r) => {
     const list = (r.roster || []).filter((p) => !p.starter);
