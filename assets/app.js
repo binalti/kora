@@ -65,7 +65,7 @@ function statusAr(st) {
   const d = (st?.type?.description || '').trim();
   return STATUS_AR[d] || (st?.type?.state === 'post' ? 'انتهت' : d);
 }
-const AR = { teams: {}, leagues: {}, stats: {} };
+const AR = { teams: {}, leagues: {}, stats: {}, players: {} };
 const CLUB_SUFFIX = /\s+(FC|AFC|CF|SC|AC|SV|VfL|FSV|CD|CA|CS|UD|RC|AS|US|SS|BK|IF|FF|KSV|SK)$/i;
 const TR_MAP = [
   ['tch','تش'],['sch','ش'],['ch','تش'],['sh','ش'],['th','ث'],['ph','ف'],['kh','خ'],['gh','غ'],['ck','ك'],['qu','كو'],
@@ -97,6 +97,12 @@ function arName(name) {
   return translit(name) || name;
 }
 function teamAr(name) { return arName(name); }
+function playerAr(name) {
+  if (!name) return '';
+  if (AR.players && AR.players[name]) return AR.players[name];
+  if (/[\u0600-\u06FF]/.test(name)) return name;
+  return translit(name) || name;
+}
 function leagueAr(name) {
   if (!name) return '';
   const base = String(name).split(',')[0].trim();
@@ -168,6 +174,10 @@ async function loadStatic() {
     j('data/leagues.json'), j('data/tables.json'), j('data/teams.json'), j('data/news.json'), j('data/egy.json'), j('data/built.json'), j('data/filgoal.json'), j('data/ar.json'),
   ]);
   if (ar) { AR.teams = ar.teams || {}; AR.leagues = ar.leagues || {}; AR.stats = ar.stats || {}; }
+  try {
+    const rp = await j('data/ar-players.json');
+    if (rp && rp.players) AR.players = rp.players;
+  } catch { }
   S.leagues = lg || [];
   S.tables = tb || {};
   S.teams = tm || [];
@@ -1293,7 +1303,7 @@ function renderEvents(sum) {
   const keys = sum?.keyEvents || [];
   for (const k of keys) {
     const type = (k.type?.text || '').toLowerCase();
-    const players = (k.participants || []).map((p) => p.athlete?.displayName).filter(Boolean);
+    const players = (k.participants || []).map((p) => playerAr(p.athlete?.displayName)).filter(Boolean);
     const clock = k.clock?.displayValue || (k.clock?.value ? Math.floor(k.clock.value / 60) + "'" : '');
     let icon = '';
     if (type.includes('goal')) icon = '⚽';
@@ -1310,7 +1320,7 @@ function renderEvents(sum) {
       const t = (d.type?.text || '').toLowerCase();
       const icon = t.includes('goal') ? '⚽' : t.includes('yellow') ? '🟨' : t.includes('red') ? '🟥' : t.includes('substitution') ? '🔁' : '';
       if (!icon) continue;
-      evs.push({ clock: arDigits(d.clock?.displayValue || ''), icon, who: (d.athletesIn || []).map((a) => a.displayName).join(' / '), what: eventAr(d.type?.text || ''), teamId: d.team?.id });
+      evs.push({ clock: arDigits(d.clock?.displayValue || ''), icon, who: (d.athletesIn || []).map((a) => playerAr(a.displayName)).join(' / '), what: eventAr(d.type?.text || ''), teamId: d.team?.id });
     }
   }
   if (!evs.length) return emptyBox('⏱️', 'مفيش أحداث لسه', 'أول ما الماتش يبدأ، الأهداف والكروت هتظهر هنا.');
@@ -1327,7 +1337,7 @@ function renderLineups(sum) {
     const starters = (r.roster || []).filter((p) => p.starter);
     const bench = (r.roster || []).filter((p) => !p.starter);
     const team = r.team || {};
-    const pl = (p) => `<div class="pl"><span class="num">${arNum(p.jersey || '')}</span><span>${esc(p.athlete?.displayName || '')}</span><span class="pos">${esc(p.position?.abbreviation || '')}</span></div>`;
+    const pl = (p) => `<div class="pl"><span class="num">${arNum(p.jersey || '')}</span><span>${esc(playerAr(p.athlete?.displayName || ''))}</span><span class="pos">${esc(p.position?.abbreviation || '')}</span></div>`;
     return `<div class="lineup-side">
       <h4>${crest(team)} ${esc(teamAr(team.displayName || ''))} ${r.formation ? `<span class="tiny muted">${esc(r.formation)}</span>` : ''}</h4>
       ${starters.map(pl).join('') || '<div class="tiny muted">مفيش بيانات</div>'}
@@ -1577,7 +1587,7 @@ async function renderScorers(slug) {
   const row = (r, i, unit) => `<a class="pl" href="#/player/${slug}/${r.id}" style="padding:9px 4px">
       <span class="num">${arNum(i + 1)}</span>
       ${r.logo ? `<img src="${esc(r.logo)}" alt="" style="width:18px;height:18px;object-fit:contain">` : ''}
-      <span style="display:grid;line-height:1.25"><b style="font-size:12.5px">${esc(r.name)}</b>
+      <span style="display:grid;line-height:1.25"><b style="font-size:12.5px">${esc(playerAr(r.name))}</b>
         <span class="tiny muted">${esc(r.team_ar || r.team)}${r.pos ? ' · ' + esc(r.pos) : ''}</span></span>
       <span class="pos" style="font-size:13px;font-weight:900;color:var(--accent)">${arNum(r.value)} <span style="font-size:9.5px;color:var(--muted)">${unit}</span></span>
     </a>`;
@@ -1605,7 +1615,7 @@ async function loadSquad(slug, teamId) {
     el.innerHTML = keys.map((k) => `<div class="lineup-side">
         <h4>${esc(POS_AR[k] || 'لاعبين')} <span class="tiny muted">${groups[k].length}</span></h4>
         ${groups[k].sort((a, b) => Number(a.jersey || 99) - Number(b.jersey || 99)).map((a) => `<a class="pl" href="#/player/${slug}/${a.id}">
-          <span class="num">${arNum(a.jersey || '')}</span><span>${esc(a.displayName || '')}</span>
+          <span class="num">${arNum(a.jersey || '')}</span><span>${esc(playerAr(a.displayName || ''))}</span>
           <span class="pos">${esc(arCountry(a.citizenship))}${a.age ? ' · ' + arNum(a.age) : ''}</span></a>`).join('')}
       </div>`).join('');
   } catch {
