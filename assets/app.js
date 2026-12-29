@@ -138,18 +138,26 @@ async function loadStatic() {
 
 /* ---------- Egyptian league (FilGoal feed) ---------- */
 const EGY_LEAGUE_HINTS = ['مصري', 'مصر', 'أفريقيا', 'افريقيا'];
-function egyToday() {
-  const days = (S.fg && S.fg.days) || {};
+function egyDayKey(offset = 0) {
   const d = new Date();
-  const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  const list = days[key] || [];
+  d.setDate(d.getDate() + offset);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function egyFor(offset = 0) {
+  const days = (S.fg && S.fg.days) || {};
+  const list = days[egyDayKey(offset)] || [];
   return list.filter((m) => EGY_LEAGUE_HINTS.some((h) => (m.league || '').includes(h)));
+}
+function egyToday() { return egyFor(0); }
+function fgKick(m) {
+  if (m.start) return `<span class="kick">${esc(fmtTime(m.start))}</span>`;
+  return m.time ? `<span class="kick">${esc(m.time)}</span>` : '';
 }
 function fgStatus(m) {
   const st = (m.status || '').trim();
-  if (!st) return m.time ? `<span class="kick">${esc(m.time)}</span>` : '';
+  if (!st) return fgKick(m);
   if (st.includes('انتهت')) return '<span class="pill ft">انتهت</span>';
-  if (st.includes('لم تبدأ') || st.includes('قريبا') || st.includes('لم تبدا')) return m.time ? `<span class="kick">${esc(m.time)}</span>` : '';
+  if (st.includes('لم تبدأ') || st.includes('قريبا') || st.includes('لم تبدا')) return fgKick(m);
   return `<span class="pill live">${esc(st)}</span>`;
 }
 function fgCard(m) {
@@ -163,8 +171,8 @@ function fgCard(m) {
     <div class="team away">${m.away_logo ? `<img class="crest" src="${esc(m.away_logo)}" alt="" loading="lazy">` : ''}<span class="team-name">${esc(m.away)}</span></div>
   </a>`;
 }
-function egyBlock() {
-  const list = egyToday();
+function egyBlock(offset = 0) {
+  const list = egyFor(offset);
   if (!list.length) return '';
   return `<div class="league-block">
     <div class="league-head"><span style="font-size:15px">🇪🇬</span><span>الدوري المصري</span><span class="flag">FilGoal</span></div>
@@ -427,7 +435,7 @@ async function renderMatchList() {
   const order = new Map(S.leagues.map((l) => [l.slug, l.order]));
   blocks.sort((a, b) => (order.get(a.slug) ?? 99) - (order.get(b.slug) ?? 99));
   const total = blocks.reduce((n, b) => n + b.events.length, 0);
-  const egyBlockHtml = matchState.league === 'all' && matchState.day === 0 ? egyBlock() : '';
+  const egyBlockHtml = matchState.league === 'all' ? egyBlock(matchState.day) : '';
   list.innerHTML = `<div class="tiny muted" style="margin:0 2px 4px">${arNum(total)} ماتش · ${esc(fmtDay(dayOffset(matchState.day).toISOString()))}</div>` +
     egyBlockHtml +
     blocks.map((b) => leagueBlock(b.slug, b.league, b.events, b.other)).join('');
@@ -519,8 +527,11 @@ function renderEgypt(view) {
     view.innerHTML += emptyBox('🇪🇬', 'جدول الدوري المصري مش متاح دلوقتي', 'جرّب تحديث الصفحة بعد شوية.');
     return;
   }
-  const egm = egyToday();
-  if (egm.length) view.innerHTML += `<div class="sec" style="margin-top:6px"><div class="sec-head"><h2>ماتشات النهاردة</h2><span class="tiny muted">FilGoal</span></div><div class="stack">${egyBlock()}</div></div>`;
+  const days = [{ o: -1, t: 'امبارح' }, { o: 0, t: 'النهاردة' }, { o: 1, t: 'بكرة' }];
+  for (const d of days) {
+    if (!egyFor(d.o).length) continue;
+    view.innerHTML += `<div class="sec" style="margin-top:6px"><div class="sec-head"><h2>ماتشات ${d.t}</h2><span class="tiny muted">FilGoal</span></div><div class="stack">${egyBlock(d.o)}</div></div>`;
+  }
   view.innerHTML += `<div class="sec-head"><h2>جدول الترتيب</h2><span class="tiny muted">آخر تحديث ${esc(arDate(e?.updated || ''))}</span></div><div class="card" style="overflow-x:auto">
     <table class="tbl">
       <thead><tr><th>#</th><th style="text-align:start">الفريق</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th><th>له</th><th>عليه</th><th>+/-</th><th>نقط</th></tr></thead>
