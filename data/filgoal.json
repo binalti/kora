@@ -217,48 +217,18 @@
     "venue": "استاد الدفاع الجوي (مصر)"
    },
    {
-    "id": "380233",
-    "league": "دوري المحترفين المصري",
-    "home": "تيم إف سي",
-    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/13880.png",
+    "id": "381212",
+    "league": "الدوري السعودي للمحترفين",
+    "home": "الاتحاد",
+    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/175.png",
     "home_score": "-",
-    "away": "ديروط",
-    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/1432.png",
+    "away": "التعاون",
+    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/1043.png",
     "away_score": "-",
     "status": "لم تبدأ",
     "time": "",
-    "url": "https://www.filgoal.com/matches/380233/مباراة-تيم-إف-سي-ديروط-في-دوري-المحترفين-المصري",
-    "start": "2026-12-31T14:30:00",
-    "venue": "ملعب نادي النادي - العاصمة الجديدة (مصر)"
-   },
-   {
-    "id": "381026",
-    "league": "دوري نجوم العراق",
-    "home": "الكرخ",
-    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/1220.png",
-    "home_score": "-",
-    "away": "زاخو",
-    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/1230.png",
-    "away_score": "-",
-    "status": "لم تبدأ",
-    "time": "",
-    "url": "https://www.filgoal.com/matches/381026/مباراة-الكرخ-زاخو-في-دوري-نجوم-العراق",
-    "start": "2026-12-31T13:15:00",
-    "venue": "شرار حيدر (العراق)"
-   },
-   {
-    "id": "380307",
-    "league": "كأس البرتغال",
-    "home": "فيلجيرس",
-    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/14040.png",
-    "home_score": "-",
-    "away": "إشتريلا أمادورا",
-    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/916.png",
-    "away_score": "-",
-    "status": "لم تبدأ",
-    "time": "",
-    "url": "https://www.filgoal.com/matches/380307/مباراة-فيلجيرس-إشتريلا-أمادورا-في-كأس-البرتغال",
-    "start": "2026-12-31T13:00:00"
+    "url": "https://www.filgoal.com/matches/381212/مباراة-الاتحاد-التعاون-في-الدوري-السعودي-للمحترفين",
+    "start": "2026-12-31T19:00:00"
    }
   ],
   "2027-01-01": [
@@ -274,6 +244,45 @@
     "status": "لم تبدأ",
     "time": "",
     "url": "https://www.filgoal.com/matches/380697/مباراة-الأهلي-م-السـويس-بتروجت-في-كأس-مصر"
+   },
+   {
+    "id": "381215",
+    "league": "الدوري السعودي للمحترفين",
+    "home": "النصر",
+    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/177.png",
+    "home_score": "-",
+    "away": "الهلال",
+    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/269.png",
+    "away_score": "-",
+    "status": "لم تبدأ",
+    "time": "",
+    "url": "https://www.filgoal.com/matches/381215/مباراة-النصر-الهلال-في-الدوري-السعودي-للمحترفين"
+   },
+   {
+    "id": "381214",
+    "league": "الدوري السعودي للمحترفين",
+    "home": "نيوم",
+    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/13692.png",
+    "home_score": "-",
+    "away": "الأهلي",
+    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/270.png",
+    "away_score": "-",
+    "status": "لم تبدأ",
+    "time": "",
+    "url": "https://www.filgoal.com/matches/381214/مباراة-نيوم-الأهلي-في-الدوري-السعودي-للمحترفين"
+   },
+   {
+    "id": "381219",
+    "league": "الدوري الإنجليزي الممتاز",
+    "home": "ليدز يونايتد",
+    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/92.png",
+    "home_score": "-",
+    "away": "إيفرتون",
+    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/90.png",
+    "away_score": "-",
+    "status": "لم تبدأ",
+    "time": "",
+    "url": "https://www.filgoal.com/matches/381219/مباراة-ليدز-يونايتد-إيفرتون-في-الدوري-الإنجليزي-الممتاز"
    }
   ]
  }
