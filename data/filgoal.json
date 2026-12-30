@@ -1,152 +1,20 @@
 {
  "updated": "2026-12-30",
  "days": {
-  "2026-12-29": [
-   {
-    "id": "375981",
-    "league": "الدوري المصري",
-    "home": "مودرن سبورت",
-    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/12724.png",
-    "home_score": "0",
-    "away": "المصري",
-    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/8.png",
-    "away_score": "0",
-    "status": "انتهت",
-    "time": "",
-    "url": "https://www.filgoal.com/matches/375981/مباراة-مودرن-سبورت-المصري-في-الدوري-المصري"
-   },
-   {
-    "id": "375986",
-    "league": "الدوري المصري",
-    "home": "طلائع الجيش",
-    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/304.png",
-    "home_score": "1",
-    "away": "سيراميكا كليوباترا",
-    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/12723.png",
-    "away_score": "1",
-    "status": "انتهت",
-    "time": "",
-    "url": "https://www.filgoal.com/matches/375986/مباراة-طلائع-الجيش-سيراميكا-كليوباترا-في-الدوري-المصري"
-   },
-   {
-    "id": "377107",
-    "league": "الدوري الإنجليزي الممتاز",
-    "home": "إيفرتون",
-    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/90.png",
-    "home_score": "0",
-    "away": "مانشستر سيتي",
-    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/94.png",
-    "away_score": "0",
-    "status": "انتهت",
-    "time": "",
-    "url": "https://www.filgoal.com/matches/377107/مباراة-إيفرتون-مانشستر-سيتي-في-الدوري-الإنجليزي-الممتاز"
-   },
-   {
-    "id": "377113",
-    "league": "الدوري الإنجليزي الممتاز",
-    "home": "توتنام هوتسبر",
-    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/101.png",
-    "home_score": "1",
-    "away": "برايتون",
-    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/1426.png",
-    "away_score": "1",
-    "status": "انتهت",
-    "time": "",
-    "url": "https://www.filgoal.com/matches/377113/مباراة-توتنام-هوتسبر-برايتون-في-الدوري-الإنجليزي-الممتاز"
-   },
-   {
-    "id": "375982",
-    "league": "الدوري المصري",
-    "home": "زد",
-    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/1683.png",
-    "home_score": "1",
-    "away": "سموحة",
-    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/860.png",
-    "away_score": "0",
-    "status": "انتهت",
-    "time": "",
-    "url": "https://www.filgoal.com/matches/375982/مباراة-زد-سموحة-في-الدوري-المصري"
-   },
-   {
-    "id": "375984",
-    "league": "الدوري المصري",
-    "home": "وادي دجلة",
-    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/1016.png",
-    "home_score": "1",
-    "away": "بترول أسيوط",
-    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/610.png",
-    "away_score": "1",
-    "status": "انتهت",
-    "time": "",
-    "url": "https://www.filgoal.com/matches/375984/مباراة-وادي-دجلة-بترول-أسيوط-في-الدوري-المصري"
-   },
-   {
-    "id": "380977",
-    "league": "الدوري البرتغالي",
-    "home": "بنفيكا",
-    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/332.png",
-    "home_score": "3",
-    "away": "سبورتنج لشبونة",
-    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/535.png",
-    "away_score": "1",
-    "status": "انتهت",
-    "time": "",
-    "url": "https://www.filgoal.com/matches/380977/مباراة-بنفيكا-سبورتنج-لشبونة-في-الدوري-البرتغالي"
-   },
-   {
-    "id": "377109",
-    "league": "الدوري الإنجليزي الممتاز",
-    "home": "هال سيتي",
-    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/856.png",
-    "home_score": "0",
-    "away": "ليدز يونايتد",
-    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/92.png",
-    "away_score": "5",
-    "status": "انتهت",
-    "time": "",
-    "url": "https://www.filgoal.com/matches/377109/مباراة-هال-سيتي-ليدز-يونايتد-في-الدوري-الإنجليزي-الممتاز"
-   },
-   {
-    "id": "380236",
-    "league": "دوري المحترفين المصري",
-    "home": "المصرية للاتصالات",
-    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/701.png",
-    "home_score": "1",
-    "away": "الإنتاج الحربي",
-    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/815.png",
-    "away_score": "0",
-    "status": "انتهت",
-    "time": "",
-    "url": "https://www.filgoal.com/matches/380236/مباراة-المصرية-للاتصالات-الإنتاج-الحربي-في-دوري-المحترفين-المصري"
-   },
-   {
-    "id": "378461",
-    "league": "الدوري الإماراتي",
-    "home": "العين",
-    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/871.png",
-    "home_score": "3",
-    "away": "عجمان",
-    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/868.png",
-    "away_score": "0",
-    "status": "انتهت",
-    "time": "",
-    "url": "https://www.filgoal.com/matches/378461/مباراة-العين-عجمان-في-الدوري-الإماراتي"
-   },
-   {
-    "id": "380694",
-    "league": "الدوري الإنجليزي | الدرجة الأولى",
-    "home": "ساوثامبتون",
-    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/98.png",
-    "home_score": "0",
-    "away": "وست هام يونايتد",
-    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/103.png",
-    "away_score": "3",
-    "status": "انتهت",
-    "time": "",
-    "url": "https://www.filgoal.com/matches/380694/مباراة-ساوثامبتون-وست-هام-يونايتد-في-الدوري-الإنجليزي-الدرجة-الأولى"
-   }
-  ],
   "2026-12-30": [
+   {
+    "id": "377108",
+    "league": "الدوري الإنجليزي الممتاز",
+    "home": "فولام",
+    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/91.png",
+    "home_score": "1",
+    "away": "أرسنال",
+    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/83.png",
+    "away_score": "2",
+    "status": "انتهت",
+    "time": "",
+    "url": "https://www.filgoal.com/matches/377108/مباراة-فولام-أرسنال-في-الدوري-الإنجليزي-الممتاز"
+   },
    {
     "id": "377104",
     "league": "الدوري الإنجليزي الممتاز",
@@ -155,12 +23,10 @@
     "home_score": "2",
     "away": "ليفربول",
     "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/93.png",
-    "away_score": "1",
-    "status": "مباشر",
-    "time": "9:28",
-    "url": "https://www.filgoal.com/matches/377104/مباراة-أستون-فيلا-ليفربول-في-الدوري-الإنجليزي-الممتاز",
-    "start": "2026-12-30T22:15:00",
-    "venue": "استاد فيلا بارك (إنجلترا)"
+    "away_score": "5",
+    "status": "انتهت",
+    "time": "",
+    "url": "https://www.filgoal.com/matches/377104/مباراة-أستون-فيلا-ليفربول-في-الدوري-الإنجليزي-الممتاز"
    },
    {
     "id": "377110",
@@ -170,12 +36,153 @@
     "home_score": "0",
     "away": "تشيلسي",
     "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/89.png",
+    "away_score": "4",
+    "status": "انتهت",
+    "time": "",
+    "url": "https://www.filgoal.com/matches/377110/مباراة-إبسويتش-تاون-تشيلسي-في-الدوري-الإنجليزي-الممتاز"
+   },
+   {
+    "id": "380234",
+    "league": "دوري المحترفين المصري",
+    "home": "مالية كفر الزيات",
+    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/813.png",
+    "home_score": "3",
+    "away": "الإسماعيلي",
+    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/5.png",
+    "away_score": "1",
+    "status": "انتهت",
+    "time": "",
+    "url": "https://www.filgoal.com/matches/380234/مباراة-مالية-كفر-الزيات-الإسماعيلي-في-دوري-المحترفين-المصري"
+   },
+   {
+    "id": "380232",
+    "league": "دوري المحترفين المصري",
+    "home": "الترسانة",
+    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/6.png",
+    "home_score": "1",
+    "away": "طنطا",
+    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/201.png",
+    "away_score": "0",
+    "status": "انتهت",
+    "time": "",
+    "url": "https://www.filgoal.com/matches/380232/مباراة-الترسانة-طنطا-في-دوري-المحترفين-المصري"
+   },
+   {
+    "id": "380235",
+    "league": "دوري المحترفين المصري",
+    "home": "مسار",
+    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/13968.png",
+    "home_score": "1",
+    "away": "حرس الحدود",
+    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/149.png",
+    "away_score": "0",
+    "status": "انتهت",
+    "time": "",
+    "url": "https://www.filgoal.com/matches/380235/مباراة-مسار-حرس-الحدود-في-دوري-المحترفين-المصري"
+   },
+   {
+    "id": "380229",
+    "league": "دوري المحترفين المصري",
+    "home": "بلدية المحلة",
+    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/10.png",
+    "home_score": "0",
+    "away": "بروكسي",
+    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/13003.png",
+    "away_score": "0",
+    "status": "انتهت",
+    "time": "",
+    "url": "https://www.filgoal.com/matches/380229/مباراة-بلدية-المحلة-بروكسي-في-دوري-المحترفين-المصري"
+   },
+   {
+    "id": "380228",
+    "league": "دوري المحترفين المصري",
+    "home": "الداخلية",
+    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/904.png",
+    "home_score": "2",
+    "away": "المنصورة",
+    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/14.png",
+    "away_score": "1",
+    "status": "انتهت",
+    "time": "",
+    "url": "https://www.filgoal.com/matches/380228/مباراة-الداخلية-المنصورة-في-دوري-المحترفين-المصري"
+   },
+   {
+    "id": "380230",
+    "league": "دوري المحترفين المصري",
+    "home": "فاركو",
+    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/1880.png",
+    "home_score": "2",
+    "away": "لافيينا",
+    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/12848.png",
+    "away_score": "1",
+    "status": "انتهت",
+    "time": "",
+    "url": "https://www.filgoal.com/matches/380230/مباراة-فاركو-لافيينا-في-دوري-المحترفين-المصري"
+   },
+   {
+    "id": "377111",
+    "league": "الدوري الإنجليزي الممتاز",
+    "home": "مانشستر يونايتد",
+    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/95.png",
+    "home_score": "2",
+    "away": "سندرلاند",
+    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/100.png",
+    "away_score": "0",
+    "status": "انتهت",
+    "time": "",
+    "url": "https://www.filgoal.com/matches/377111/مباراة-مانشستر-يونايتد-سندرلاند-في-الدوري-الإنجليزي-الممتاز"
+   },
+   {
+    "id": "380879",
+    "league": "البطولة المغربية الاحترافية إنوي",
+    "home": "الوداد الرياضي",
+    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/434.png",
+    "home_score": "1",
+    "away": "الجيش الملكي",
+    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/440.png",
+    "away_score": "0",
+    "status": "انتهت",
+    "time": "",
+    "url": "https://www.filgoal.com/matches/380879/مباراة-الوداد-الرياضي-الجيش-الملكي-في-البطولة-المغربية-الاحترافية-إنوي"
+   },
+   {
+    "id": "377106",
+    "league": "الدوري الإنجليزي الممتاز",
+    "home": "كريستال بالاس",
+    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/299.png",
+    "home_score": "0",
+    "away": "بورنموث",
+    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/1453.png",
     "away_score": "2",
-    "status": "مباشر",
-    "time": "17:3",
-    "url": "https://www.filgoal.com/matches/377110/مباراة-إبسويتش-تاون-تشيلسي-في-الدوري-الإنجليزي-الممتاز",
-    "start": "2026-12-30T22:15:00",
-    "venue": "استاد بورتمان رود (إنجلترا)"
+    "status": "انتهت",
+    "time": "",
+    "url": "https://www.filgoal.com/matches/377106/مباراة-كريستال-بالاس-بورنموث-في-الدوري-الإنجليزي-الممتاز"
+   },
+   {
+    "id": "377112",
+    "league": "الدوري الإنجليزي الممتاز",
+    "home": "نيوكاسل يونايتد",
+    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/97.png",
+    "home_score": "2",
+    "away": "نوتنجهام فورست",
+    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/1423.png",
+    "away_score": "2",
+    "status": "انتهت",
+    "time": "",
+    "url": "https://www.filgoal.com/matches/377112/مباراة-نيوكاسل-يونايتد-نوتنجهام-فورست-في-الدوري-الإنجليزي-الممتاز"
+   },
+   {
+    "id": "377105",
+    "league": "الدوري الإنجليزي الممتاز",
+    "home": "كوفنتري سيتي",
+    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/821.png",
+    "home_score": "1",
+    "away": "برينتفورد",
+    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/1920.png",
+    "away_score": "3",
+    "status": "انتهت",
+    "time": "",
+    "url": "https://www.filgoal.com/matches/377105/مباراة-كوفنتري-سيتي-برينتفورد-في-الدوري-الإنجليزي-الممتاز"
    }
   ],
   "2026-12-31": [
@@ -190,7 +197,9 @@
     "away_score": "-",
     "status": "لم تبدأ",
     "time": "",
-    "url": "https://www.filgoal.com/matches/380696/مباراة-الزمالك-الشرقية-إنبي-في-كأس-مصر"
+    "url": "https://www.filgoal.com/matches/380696/مباراة-الزمالك-الشرقية-إنبي-في-كأس-مصر",
+    "start": "2026-12-31T15:00:00",
+    "venue": "استاد هيئة قناة السويس بالإسماعيلية (مصر)"
    },
    {
     "id": "380695",
@@ -203,7 +212,9 @@
     "away_score": "-",
     "status": "لم تبدأ",
     "time": "",
-    "url": "https://www.filgoal.com/matches/380695/مباراة-بيراميدز-البنك-الأهلي-في-كأس-مصر"
+    "url": "https://www.filgoal.com/matches/380695/مباراة-بيراميدز-البنك-الأهلي-في-كأس-مصر",
+    "start": "2026-12-31T15:00:00",
+    "venue": "استاد الدفاع الجوي (مصر)"
    },
    {
     "id": "380233",
@@ -216,7 +227,9 @@
     "away_score": "-",
     "status": "لم تبدأ",
     "time": "",
-    "url": "https://www.filgoal.com/matches/380233/مباراة-تيم-إف-سي-ديروط-في-دوري-المحترفين-المصري"
+    "url": "https://www.filgoal.com/matches/380233/مباراة-تيم-إف-سي-ديروط-في-دوري-المحترفين-المصري",
+    "start": "2026-12-31T14:30:00",
+    "venue": "ملعب نادي النادي - العاصمة الجديدة (مصر)"
    },
    {
     "id": "381026",
@@ -229,7 +242,9 @@
     "away_score": "-",
     "status": "لم تبدأ",
     "time": "",
-    "url": "https://www.filgoal.com/matches/381026/مباراة-الكرخ-زاخو-في-دوري-نجوم-العراق"
+    "url": "https://www.filgoal.com/matches/381026/مباراة-الكرخ-زاخو-في-دوري-نجوم-العراق",
+    "start": "2026-12-31T13:15:00",
+    "venue": "شرار حيدر (العراق)"
    },
    {
     "id": "380307",
@@ -242,7 +257,23 @@
     "away_score": "-",
     "status": "لم تبدأ",
     "time": "",
-    "url": "https://www.filgoal.com/matches/380307/مباراة-فيلجيرس-إشتريلا-أمادورا-في-كأس-البرتغال"
+    "url": "https://www.filgoal.com/matches/380307/مباراة-فيلجيرس-إشتريلا-أمادورا-في-كأس-البرتغال",
+    "start": "2026-12-31T13:00:00"
+   }
+  ],
+  "2027-01-01": [
+   {
+    "id": "380697",
+    "league": "كأس مصر",
+    "home": "الأهلي",
+    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/1.png",
+    "home_score": "-",
+    "away": "بتروجت",
+    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/653.png",
+    "away_score": "-",
+    "status": "لم تبدأ",
+    "time": "",
+    "url": "https://www.filgoal.com/matches/380697/مباراة-الأهلي-م-السـويس-بتروجت-في-كأس-مصر"
    }
   ]
  }
