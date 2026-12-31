@@ -187,31 +187,16 @@
   ],
   "2026-12-31": [
    {
-    "id": "380696",
-    "league": "كأس مصر",
-    "home": "الزمالك",
-    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/2.png",
-    "home_score": "0",
-    "away": "إنبي",
-    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/150.png",
-    "away_score": "1",
-    "status": "مباشر",
-    "time": "27:18",
-    "url": "https://www.filgoal.com/matches/380696/مباراة-الزمالك-الشرقية-إنبي-في-كأس-مصر",
-    "start": "2026-12-31T15:00:00",
-    "venue": "استاد هيئة قناة السويس بالإسماعيلية (مصر)"
-   },
-   {
     "id": "380695",
     "league": "كأس مصر",
     "home": "بيراميدز",
     "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/1451.png",
-    "home_score": "0",
+    "home_score": "1",
     "away": "البنك الأهلي",
     "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/2188.png",
     "away_score": "0",
     "status": "مباشر",
-    "time": "24:39",
+    "time": "1:5",
     "url": "https://www.filgoal.com/matches/380695/مباراة-بيراميدز-البنك-الأهلي-في-كأس-مصر",
     "start": "2026-12-31T15:00:00",
     "venue": "استاد الدفاع الجوي (مصر)"
