@@ -2,7 +2,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/soccer';
+const ESPN = 'https://site.web.api.espn.com/apis/site/v2/sports/soccer';
 const UA = 'CostaricaKora/1.0 (https://binalti.github.io/kora/)';
 const LEAGUES = (process.env.AR_LEAGUES || 'eng.1,esp.1,ita.1,ger.1,fra.1,ksa.1,por.1,ned.1').split(',');
 

@@ -88,6 +88,111 @@ function translit(word) {
   }).join(' ');
   return out;
 }
+const NAME_TOKENS = {
+  "abd":"عبد","abdallah":"عبدالله","abdel":"عبد","abdelaziz":"عبدالعزيز","abdelhamid":"عبدالحميد","abdelkader":"عبدالقادر","abdelkarim":"عبدالكريم","abdelmajid":"عبدالمجيد",
+  "abdelrahim":"عبدالرحيم","abdelrahman":"عبدالرحمن","abdo":"عبده","abdu":"عبد","abdul":"عبد","abdulaziz":"عبدالعزيز","abdulelah":"عبدالإله","abdulkarim":"عبدالكريم",
+  "abdulla":"عبدالله","abdullah":"عبدالله","abdulmalik":"عبدالملك","abdulrahman":"عبدالرحمن","abdulsalam":"عبدالسلام","abdurrahman":"عبدالرحمن","abu":"أبو","achraf":"أشرف",
+  "adam":"آدم","adams":"آدامز","adel":"عادل","adil":"عادل","adrian":"أدريان","adrien":"أدريان","afonso":"أفونسو","afsha":"أفشة",
+  "ahmad":"أحمد","ahmed":"أحمد","al":"ال","ala":"علاء","alaa":"علاء","alan":"آلان","alaoui":"العلوي","albert":"ألبرت",
+  "alberto":"ألبرتو","alejandro":"أليخاندرو","alessandro":"أليساندرو","alessio":"أليسيو","alex":"أليكس","alexandre":"ألكسندر","ali":"علي","aliou":"أليو",
+  "allan":"آلان","almeida":"ألميدا","alonso":"ألونسو","amadou":"أمادو","amar":"عمار","amin":"أمين","amine":"أمين","ammar":"عمار",
+  "amr":"عمرو","amrani":"العمراني","anas":"أنس","anazi":"العنزي","andrade":"أندرادي","andrea":"أندريا","anis":"أنيس","anthony":"أنتوني",
+  "antoine":"أنطوان","antonio":"أنطونيو","araujo":"أراوخو","arthur":"آرثر","ashour":"عاشور","ashraf":"أشرف","asiri":"العسيري","attia":"عطية",
+  "augusto":"أوغوستو","awad":"عوض","axel":"أكسل","aya":"آية","ayman":"أيمن","aymen":"أيمن","ayoub":"أيوب","bafode":"بافودي",
+  "bah":"باه","balushi":"البلوشي","bamba":"بامبا","barbosa":"باربوسا","bastos":"باستوس","belhaj":"بلحاج","ben":"بن","benali":"بن علي",
+  "benjamin":"بنيامين","bennani":"بناني","bilal":"بلال","bin":"بن","boateng":"بواتينغ","boushal":"بوشال","brooks":"بروكس","bukhari":"البخاري",
+  "busaidi":"البوسعيدي","caleb":"كالب","camara":"كامارا","campos":"كامبوس","cardoso":"كاردوسو","carlos":"كارلوس","carvalho":"كارفاليو","charlie":"تشارلي",
+  "cheikh":"شيخ","christian":"كريستيان","christie":"كريستي","cisse":"سيسي","correia":"كوريا","costa":"كوستا","coulibaly":"كوليبالي","coutinho":"كوينيو",
+  "cruz":"كروز","cunha":"كونيا","da":"دا","daan":"دان","dani":"داني","daniel":"دانيال","darko":"داركو","david":"ديفيد",
+  "de":"دي","dean":"دين","dembele":"ديمبيلي","dennis":"دينيس","der":"دير","di":"دي","diallo":"ديالو","diarra":"ديارا",
+  "dias":"دياس","diaye":"نداي","diego":"دييغو","diogo":"دييغو","djibril":"جبريل","djordje":"دجوردي","dosari":"الدوسري","dossari":"الدوسري","dawsari":"الدوسري","dawasari":"الدوسري",
+  "duarte":"دوارتي","duwaihi":"الدويحي","edoardo":"إدواردو","edris":"إدريس","ehab":"إيهاب","el":"ال","elias":"إلياس","elneny":"النني",
+  "elshenawy":"الشناوي","emam":"إمام","enzo":"إنزو","fabio":"فابيو","fady":"فادي","fahad":"فهد","fahd":"فهد","faisal":"فيصل",
+  "fallatah":"فلاتة","faris":"فارس","fathi":"فتحي","fathy":"فتحي","fawaz":"فواز","fawzi":"فوزي","faysal":"فيصل","federico":"فيديريكو",
+  "fernandes":"فرنانديز","fernandez":"فرنانديز","fernando":"فرناندو","ferreira":"فيريرا","filip":"فيليب","finn":"فين","florian":"فلوريان","fofana":"فوفانا",
+  "forster":"فورستر","fouad":"فؤاد","francesco":"فرانشيسكو","francisco":"فرانسيسكو","fraser":"فريزر","freitas":"فريتاس","fuad":"فؤاد","furtado":"فورتادو",
+  "gabriel":"غابرييل","gabriele":"غابرييلي","garcia":"غارسيا","ghamdi":"الغامدي","ghanem":"غانم","gharbi":"الغربي","ghazi":"غازي","giacomo":"جياكومو",
+  "gil":"خيل","giovanni":"جيوفاني","gomaa":"جمعة","gomes":"غوميز","gonzalez":"غونزاليس","gustavo":"غوستافو","habib":"حبيب","haddad":"حداد",
+  "haithem":"هيثم","hajj":"حاج","hakim":"حكيم","hakimi":"حكيمي","hala":"هالة","halabi":"الحلبي","hamada":"حمادة","hamdan":"حمدان",
+  "hamdi":"حمدي","hamza":"حمزة","hani":"هاني","hany":"هاني","harbi":"الحربي","harold":"هارولد","harvey":"هارفي","hasan":"حسن",
+  "hassan":"حسن","hatem":"حاتم","hatim":"حاتم","hawsawi":"الهوساوي","hayden":"هايدن","hazem":"حازم","hegazi":"حجازي","hicham":"هشام",
+  "hijazi":"حجازي","hisham":"هشام","hossam":"حسام","hugo":"هوغو","husain":"حسين","husam":"حسام","hussain":"حسين","hussein":"حسين",
+  "ibraheem":"إبراهيم","ibrahim":"إبراهيم","ibrahima":"إبراهيما","idris":"إدريس","idrissa":"إدريسا","idrissi":"الإدريسي","isa":"عيسى","isaac":"إسحاق",
+  "islam":"إسلام","ismaeel":"إسماعيل","ismail":"إسماعيل","issa":"عيسى","ivan":"إيفان","jabbar":"جبار","jaber":"جابر","jack":"جاك",
+  "jacob":"جاكوب","jamal":"جمال","james":"جيمس","jan":"يان","jasper":"ياسبر","javier":"خافيير","jay":"جاي","jayden":"جايدن",
+  "jean":"جان","jens":"ينس","jesse":"جيسي","joel":"جويل","jon":"جون","jonah":"جوناه","jonathan":"جوناثان","jorge":"خورخي",
+  "joseph":"جوزيف","josh":"جوش","juan":"خوان","julian":"خوليان","julien":"جوليان","julio":"خوليو","junior":"جونيور","justin":"جاستن",
+  "kaabi":"الكعبي","kamal":"كمال","karim":"كريم","kassem":"قاسم","keita":"كيتا","kevin":"كيفن","khaibari":"الخيبري","khaled":"خالد",
+  "khalid":"خالد","khelifi":"خليفي","khulaif":"خليف","kim":"كيم","kindi":"الكندي","kone":"كوني","konstantinos":"كونستانتينوس","kuiper":"كويبر",
+  "la":"لا","lahlou":"لحلو","lamine":"لامين","le":"لو","lee":"لي","leo":"ليو","leon":"ليون","leonardo":"ليوناردو",
+  "lima":"ليما","lion":"ليون","lopes":"لوبيز","lopez":"لوبيز","lorenzo":"لورينزو","louis":"لويس","luca":"لوكا","lucas":"لوكاس",
+  "luis":"لويس","luka":"لوكا","lukas":"لوكاس","mabrouk":"مبروك","machado":"ماتشادو","mack":"ماك","magdy":"مجدي","mahdi":"مهدي",
+  "maher":"ماهر","mahmoud":"محمود","majed":"ماجد","majid":"ماجد","majrashi":"المجرشي","malik":"مالك","mamadou":"مامادو","mansour":"منصور",
+  "mansouri":"المنصوري","marc":"مارك","marco":"ماركو","mario":"ماريو","martin":"مارتن","martinez":"مارتينيز","marvin":"مارفن","marwan":"مروان",
+  "marzouk":"مرزوق","marzouq":"مرزوق","masri":"مصري","mathis":"ماتيس","mathys":"ماتيس","matos":"ماتوس","matteo":"ماتيو","mattia":"ماتيا",
+  "max":"ماكس","maximilian":"ماكسيميليان","mazen":"مازن","mazrouei":"المزروعي","medhat":"مدحت","mees":"ميس","melo":"ميلو","melvin":"ملفين",
+  "mendes":"مينديز","mendy":"ميندي","menna":"منة","mensah":"مينساه","meziane":"مزيان","michael":"مايكل","michele":"ميكيلي","miguel":"ميغيل",
+  "mikel":"ميكيل","milan":"ميلان","miranda":"ميراندا","misrati":"مصراتي","mohamad":"محمد","mohamed":"محمد","mohammad":"محمد","mohammed":"محمد",
+  "mohsen":"محسن","monteiro":"مونتيرو","moreira":"موريرا","moreno":"مورينو","mortada":"مرتضى","mostafa":"مصطفى","mouhamadou":"محمدو","mouhamed":"محمد",
+  "mounir":"منير","moura":"مورا","moussa":"موسى","moustafa":"مصطفى","mubarak":"مبارك","muhammad":"محمد","muhammed":"محمد","muhannad":"مهند",
+  "muhsin":"محسن","murtada":"مرتضى","musa":"موسى","mustafa":"مصطفى","mutairi":"المطيري","nabil":"نبيل","nael":"نائل","naji":"ناجي",
+  "naser":"ناصر","nasser":"ناصر","nathanael":"ناثانيل","navarro":"نافارو","nawaf":"نواف","ndiaye":"نداي","nesma":"نسمة","neto":"نيتو",
+  "neves":"نيفيس","nick":"نيك","nicolas":"نيكولاس","niklas":"نيكلاس","nils":"نيلس","noah":"نواه","nour":"نور","nunes":"نونيس",
+  "nur":"نور","oliveira":"أوليفيرا","oliver":"أوليفر","omar":"عمر","omri":"عمري","osama":"أسامة","oskar":"أوسكار","otaibi":"العتيبي",
+  "othman":"عثمان","otto":"أوتو","oussama":"أسامة","owen":"أوين","owusu":"أووسو","park":"بارك","patrick":"باتريك","pau":"باو",
+  "paulo":"باولو","pedro":"بيدرو","pereira":"بيريرا","perez":"بيريز","philipp":"فيليب","pierre":"بيير","pinto":"بينتو","qahtani":"القحطاني",
+  "qasem":"قاسم","qassem":"قاسم","rachid":"رشيد","radif":"رديف","rafael":"رافاييل","rakan":"راكان","ramadan":"رمضان","rami":"رامي",
+  "ramirez":"راميريز","ramos":"راموس","ramy":"رامي","ramzi":"رمزي","rana":"رنا","rashid":"رشيد","rashidi":"الرشيدي","rayan":"ريان",
+  "reis":"ريس","riad":"رياض","ribeiro":"ريبيرو","robin":"روبن","rocha":"روشا","rodrigo":"رودريغو","rodriguez":"رودريغيز","ryan":"رايان",
+  "saad":"سعد","saber":"صابر","sabri":"صبري","saeed":"سعيد","sahafi":"الصحفي","said":"سعيد","salah":"صلاح","salama":"سلامة",
+  "saleh":"صالح","salem":"سالم","salih":"صالح","samba":"سامبا","sami":"سامي","samir":"سمير","samuel":"صامويل","sanchez":"سانشيز",
+  "sane":"سانيه","santiago":"سانتياغو","santos":"سانتوس","sarr":"سار","saud":"سعود","sebastian":"سيباستيان","sekou":"سيكو","sem":"سيم",
+  "shaikh":"شيخ","shami":"الشامي","shammari":"الشمري","shamri":"الشمري","shamsi":"الشامسي","shanqiti":"الشنقيطي","sharahili":"الشراحيلي","sharif":"شريف",
+  "sheikh":"شيخ","shenawy":"الشناوي","sherif":"شريف","shika":"شيكا","sibyani":"الصبياني","silas":"سيلاس","silva":"سيلفا","silveira":"سيلفيرا",
+  "simon":"سيمون","simone":"سيموني","smith":"سميث","soares":"سواريس","sobhi":"صبحي","sory":"سوري","sousa":"سوزا","souza":"سوزا",
+  "spencer":"سبنسر","stefano":"ستيفانو","steven":"ستيفن","subaie":"السبيعي","subiani":"الصبياني","sulaiman":"سليمان","sulayhim":"السليهم","suleiman":"سليمان",
+  "sultan":"سلطان","suwaidi":"السويدي","tambakti":"تمبكتي","tamer":"تامر","tarek":"طارق","tariq":"طارق","tavares":"تافاريس","teixeira":"تيكسيرا",
+  "theo":"تيو","thiago":"تياغو","thijs":"تايس","thomas":"توماس","tiago":"تياغو","tim":"تيم","tobias":"توبياس","tom":"توم",
+  "toni":"توني","torres":"توريس","toumi":"تومي","toure":"توريه","traore":"تراوري","trezeguet":"تريزيغيه","turki":"تركي","tyler":"تايلر",
+  "umar":"عمر","unai":"أوناي","usama":"أسامة","uthman":"عثمان","van":"فان","vaz":"فاز","veljko":"فيلكو","vieira":"فييرا",
+  "waled":"وليد","waleed":"وليد","walid":"وليد","william":"ويليام","yacoub":"يعقوب","yahya":"يحيى","yanis":"يانيس","yannick":"يانيك",
+  "yaqoub":"يعقوب","yaser":"ياسر","yasser":"ياسر","yassin":"ياسين","yassine":"ياسين","younes":"يونس","younis":"يونس","yousef":"يوسف",
+  "yousif":"يوسف","youssef":"يوسف","yusuf":"يوسف","zahrani":"الزهراني","zaid":"زيد","zaidi":"زايدي","zakaria":"زكريا","zaki":"زكي",
+  "zayed":"زايد","ziad":"زياد","ziyad":"زياد","zizo":"زيزو",
+};
+
+
+
+function playerTranslit(name) {
+  const parts = String(name).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/['\u2019]/g, '').replace(/[^a-z\-\s]/g, ' ').split(/[\s\-]+/).filter(Boolean);
+  const out = [];
+  for (let i = 0; i < parts.length; i++) {
+    const t = parts[i];
+    const hit = NAME_TOKENS[t];
+    if (hit) {
+      const joinNext = t === 'al' || t === 'el' || t === 'abd' || t === 'abdu' || t === 'abdul';
+      if (joinNext && i + 1 < parts.length) {
+        let nx = NAME_TOKENS[parts[i + 1]] || translit(parts[i + 1]);
+        if (nx.startsWith('ال')) { out.push(nx); i++; continue; }
+        out.push(hit + nx);
+        i++;
+        continue;
+      }
+      out.push(hit);
+      continue;
+    }
+    let tr = translit(t);
+    if (tr) {
+      if (/^o/.test(t) && tr[0] === 'و') tr = 'أ' + tr;
+      else if (/^[ei]/.test(t) && tr[0] === 'ي') tr = 'إ' + tr;
+      else if (/^a/.test(t) && tr[0] === 'ا') tr = 'أ' + tr.slice(1);
+      out.push(tr);
+    }
+  }
+  return out.join(' ').trim();
+}
+
 function arName(name) {
   if (!name) return '';
   if (AR.teams[name]) return AR.teams[name];
@@ -104,8 +209,7 @@ function playerAr(name) {
   const hit = AR.players && AR.players[name];
   if (hit && !/[A-Za-z]/.test(hit)) return hit.replace(/\s*\([^)]*\)\s*$/, '');
   if (/[\u0600-\u06FF]/.test(name) && !/[A-Za-z]/.test(name)) return name;
-  const words = String(name).split(/\s+/).map((w) => translit(w) || '');
-  let out = words.join(' ').trim();
+  let out = playerTranslit(name);
   if (!out || /[A-Za-z]/.test(out)) out = out.replace(/[A-Za-z]/g, '').trim();
   return out || name;
 }
@@ -157,17 +261,27 @@ async function api(url, ttl = 45000) {
   let stored = null;
   try { stored = JSON.parse(sessionStorage.getItem('ckc_' + url) || 'null'); } catch { }
   if (stored && now - stored.t < ttl) { memCache.set(url, stored); return stored.v; }
-  const ctrl = new AbortController();
-  const to = setTimeout(() => ctrl.abort(), 14000);
+  const grab = async (u) => {
+    const ctrl = new AbortController();
+    const to = setTimeout(() => ctrl.abort(), 14000);
+    try {
+      const r = await fetch(u, { signal: ctrl.signal, headers: { Accept: 'application/json' } });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return await r.json();
+    } finally { clearTimeout(to); }
+  };
+  let v;
   try {
-    const r = await fetch(url, { signal: ctrl.signal, headers: { Accept: 'application/json' } });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const v = await r.json();
-    const rec = { t: now, v };
-    memCache.set(url, rec);
-    try { sessionStorage.setItem('ckc_' + url, JSON.stringify(rec)); } catch { }
-    return v;
-  } finally { clearTimeout(to); }
+    v = await grab(url);
+  } catch (e) {
+    const alt = url.replace('//site.api.espn.com/', '//site.web.api.espn.com/');
+    if (alt === url) throw e;
+    v = await grab(alt);
+  }
+  const rec = { t: now, v };
+  memCache.set(url, rec);
+  try { sessionStorage.setItem('ckc_' + url, JSON.stringify(rec)); } catch { }
+  return v;
 }
 const ESPN = localStorage.getItem('ck_espn') || 'https://site.api.espn.com/apis/site/v2/sports/soccer';
 const scoreboard = (slug, date) => api(`${ESPN}/${slug}/scoreboard?dates=${date}&limit=100`, 45000);

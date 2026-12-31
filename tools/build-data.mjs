@@ -137,7 +137,7 @@ async function buildLeagues() {
   for (const lg of LEAGUES) {
     const row = { ...lg, logo: '', season: '', name_en: '' };
     try {
-      const sb = await getJson(`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.slug}/scoreboard`);
+      const sb = await getJson(`https://site.web.api.espn.com/apis/site/v2/sports/soccer/${lg.slug}/scoreboard`);
       const l0 = (sb.leagues || [])[0] || {};
       const logos = l0.logos || [];
       row.logo = (logos.find((x) => (x.rel || []).includes('full')) || logos[0] || {}).href || '';
@@ -155,7 +155,7 @@ async function buildTables(leagues) {
   const out = {};
   for (const lg of leagues) {
     try {
-      const doc = await getJson(`https://site.api.espn.com/apis/v2/sports/soccer/${lg.slug}/standings`);
+      const doc = await getJson(`https://site.web.api.espn.com/apis/v2/sports/soccer/${lg.slug}/standings`);
       const groups = standingsEntries(doc);
       if (!groups.length) continue;
       out[lg.slug] = {
@@ -336,7 +336,7 @@ async function buildScorers(leagues) {
   const out = {};
   for (const lg of leagues) {
     try {
-      const doc = await getJson(`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.slug}/statistics`);
+      const doc = await getJson(`https://site.web.api.espn.com/apis/site/v2/sports/soccer/${lg.slug}/statistics`);
       const stats = doc.stats || [];
       const pick = (name) => {
         const block = stats.find((s) => s.name === name);

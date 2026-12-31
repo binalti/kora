@@ -8,7 +8,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 
 const OUT = path.resolve(process.cwd(), 'data');
-const API = 'https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard';
+const API = 'https://site.web.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard';
 const UA = 'Mozilla/5.0 (Linux; Android 14; realme C85) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36';
 
 const BACK = Number(process.env.CAL_BACK || 90);

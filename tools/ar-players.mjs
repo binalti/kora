@@ -8,7 +8,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 
 const OUT = path.resolve(process.cwd(), 'data');
-const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/soccer';
+const ESPN = 'https://site.web.api.espn.com/apis/site/v2/sports/soccer';
 const UA = 'CostaricaKora/1.0 (https://binalti.github.io/kora/)';
 const LEAGUES = (process.env.AR_LEAGUES || 'eng.1,esp.1,ita.1,ger.1,fra.1,ksa.1,por.1,ned.1').split(',');
 
@@ -71,7 +71,7 @@ async function main() {
     if (i % 250 === 0) console.log('wiki', i, '/', names.length, 'hits', Object.keys(players).length);
     await new Promise((r) => setTimeout(r, 250));
   }
-  const payload = { builtAt: new Date().toISOString(), players };
+  let prev = {}; try { prev = JSON.parse(await fs.readFile(path.join(OUT, 'ar-players.json'), 'utf8')).players || {}; } catch {} const merged = { ...prev, ...players }; const payload = { builtAt: new Date().toISOString(), players: merged }; console.log('merged total', Object.keys(merged).length);
   await fs.mkdir(OUT, { recursive: true });
   await fs.writeFile(path.join(OUT, 'ar-players.json'), JSON.stringify(payload));
   console.log('ar-players.json:', Object.keys(players).length, 'names');
