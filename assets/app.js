@@ -68,6 +68,7 @@ function statusAr(st) {
 const AR = { teams: {}, leagues: {}, stats: {}, players: {} };
 let PHOTOS = {};
 const photoOf = (name) => (name && PHOTOS[name]) || '';
+const PERSON_SVG = (sz, col) => `<svg viewBox="0 0 24 24" width="${sz}" height="${sz}" aria-hidden="true" style="fill:${col || 'currentColor'};opacity:.6"><circle cx="12" cy="8.1" r="4.1"/><path d="M12 13.5c-4.3 0-7.8 2.6-7.8 5.8V22h15.6v-2.7c0-3.2-3.5-5.8-7.8-5.8z"/></svg>`;
 const CLUB_SUFFIX = /\s+(FC|AFC|CF|SC|AC|SV|VfL|FSV|CD|CA|CS|UD|RC|AS|US|SS|BK|IF|FF|KSV|SK)$/i;
 const TR_MAP = [
   ['tch','تش'],['sch','ش'],['ch','تش'],['sh','ش'],['th','ث'],['ph','ف'],['kh','خ'],['gh','غ'],['ck','ك'],['qu','كو'],
@@ -1481,10 +1482,9 @@ function renderEvents(sum) {
 function playerChip(p, team, side) {
   const name = playerAr(p.athlete?.displayName || '');
   const short = name.split(' ').slice(-1)[0] || name;
-  const initials = name.split(' ').map((w) => w[0]).slice(0, 2).join('');
   const img = photoOf(p.athlete?.displayName || '');
   return `<div class="pchip ${side}">
-    <div class="pav ${img ? 'has-img' : ''}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.parentNode.classList.remove('has-img');this.remove()">` : ''}<span class="pini">${esc(initials)}</span><b class="pnum">${arNum(p.jersey || '')}</b></div>
+    <div class="pav ${img ? 'has-img' : ''}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.parentNode.classList.remove('has-img');this.remove()">` : ''}<span class="pini">${PERSON_SVG(18)}</span><b class="pnum">${arNum(p.jersey || '')}</b></div>
     <span class="pname">${esc(short)}</span>
   </div>`;
 }
@@ -1805,7 +1805,7 @@ route(/^stats$/, async (view) => {
   const table = (S.tables[statsSlug] && S.tables[statsSlug].groups?.[0]?.rows) || [];
   const plRow = (r, i, unit) => `<a class="pl" href="#/player/${esc(statsSlug)}/${esc(r.id)}" style="padding:9px 4px">
       <span class="num">${arNum(i + 1)}</span>
-      ${photoOf(r.name) ? `<img src="${esc(photoOf(r.name))}" alt="" style="width:26px;height:26px;border-radius:50%;object-fit:cover">` : `<span class="crest-fb" style="width:26px;height:26px;flex:0 0 26px;font-size:9px">${esc((playerAr(r.name) || '?').slice(0, 2))}</span>`}
+      ${photoOf(r.name) ? `<img src="${esc(photoOf(r.name))}" alt="" style="width:26px;height:26px;border-radius:50%;object-fit:cover">` : `<span class="crest-fb" style="width:26px;height:26px;flex:0 0 26px;color:#9DB0C6">${PERSON_SVG(15)}</span>`}
       <span style="display:grid;line-height:1.25"><b style="font-size:12.5px">${esc(playerAr(r.name))}</b>
         <span class="tiny muted">${esc(r.team_ar || arName(r.team || ''))}</span></span>
       <span class="pos" style="font-size:13px;font-weight:900;color:var(--accent)">${arNum(r.value)} <span style="font-size:9.5px;color:var(--muted)">${unit}</span></span>
@@ -2101,12 +2101,12 @@ route(/^player\/([\w.]+)\/(\d+)$/, async (view, m) => {
       if (as) assists = String(as.value);
     }
   } catch { }
-  const initials = (a.displayName || '?').split(' ').map((w) => w[0]).slice(0, 2).join('');
+
   view.innerHTML = `
     <a class="tiny muted" href="#/league/${slug}" style="display:inline-block;margin-bottom:10px">← ${esc(lg.ar || 'رجوع')}</a>
     <section class="md-head" style="text-align:center">
       <div class="md-team" style="justify-items:center;gap:8px">
-        <span class="crest-fb" style="width:74px;height:74px;font-size:24px">${esc(initials)}</span>
+        <span class="crest-fb" style="width:74px;height:74px;color:#9DB0C6">${PERSON_SVG(38)}</span>
         <b style="font-size:19px">${esc(playerAr(a.displayName || ''))}</b>
         <span class="tiny muted">${esc(arPos((a.position || {}).displayName || ''))}${a.jersey ? ' · رقم ' + arNum(a.jersey) : ''}</span>
       </div>
