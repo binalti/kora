@@ -1,48 +1,46 @@
 {
  "updated": "2027-01-01",
  "days": {
-  "2026-12-31": [
+  "2027-01-01": [
    {
-    "id": "380696",
+    "id": "380697",
     "league": "كأس مصر",
-    "home": "الزمالك",
-    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/2.png",
-    "home_score": "0",
-    "away": "إنبي",
-    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/150.png",
-    "away_score": "1",
-    "status": "انتهت",
-    "time": "",
-    "url": "https://www.filgoal.com/matches/380696/مباراة-الزمالك-الشرقية-إنبي-في-كأس-مصر"
-   },
-   {
-    "id": "380695",
-    "league": "كأس مصر",
-    "home": "بيراميدز",
-    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/1451.png",
-    "home_score": "1",
-    "away": "البنك الأهلي",
-    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/2188.png",
+    "home": "الأهلي",
+    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/1.png",
+    "home_score": "2",
+    "away": "بتروجت",
+    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/653.png",
     "away_score": "0",
     "status": "انتهت",
     "time": "",
-    "url": "https://www.filgoal.com/matches/380695/مباراة-بيراميدز-البنك-الأهلي-في-كأس-مصر"
+    "url": "https://www.filgoal.com/matches/380697/مباراة-الأهلي-م-السـويس-بتروجت-في-كأس-مصر"
    },
    {
-    "id": "381212",
+    "id": "381215",
     "league": "الدوري السعودي للمحترفين",
-    "home": "الاتحاد",
-    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/175.png",
+    "home": "النصر",
+    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/177.png",
+    "home_score": "0",
+    "away": "الهلال",
+    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/269.png",
+    "away_score": "1",
+    "status": "انتهت",
+    "time": "",
+    "url": "https://www.filgoal.com/matches/381215/مباراة-النصر-الهلال-في-الدوري-السعودي-للمحترفين"
+   },
+   {
+    "id": "381214",
+    "league": "الدوري السعودي للمحترفين",
+    "home": "نيوم",
+    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/13692.png",
     "home_score": "2",
-    "away": "التعاون",
-    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/1043.png",
+    "away": "الأهلي",
+    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/270.png",
     "away_score": "2",
     "status": "انتهت",
     "time": "",
-    "url": "https://www.filgoal.com/matches/381212/مباراة-الاتحاد-التعاون-في-الدوري-السعودي-للمحترفين"
-   }
-  ],
-  "2027-01-01": [
+    "url": "https://www.filgoal.com/matches/381214/مباراة-نيوم-الأهلي-في-الدوري-السعودي-للمحترفين"
+   },
    {
     "id": "381219",
     "league": "الدوري الإنجليزي الممتاز",
@@ -52,11 +50,9 @@
     "away": "إيفرتون",
     "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/90.png",
     "away_score": "1",
-    "status": "مباشر",
-    "time": "45:14",
-    "url": "https://www.filgoal.com/matches/381219/مباراة-ليدز-يونايتد-إيفرتون-في-الدوري-الإنجليزي-الممتاز",
-    "start": "2027-01-01T22:00:00",
-    "venue": "إيلاند رود (إنجلترا)"
+    "status": "انتهت",
+    "time": "",
+    "url": "https://www.filgoal.com/matches/381219/مباراة-ليدز-يونايتد-إيفرتون-في-الدوري-الإنجليزي-الممتاز"
    }
   ],
   "2027-01-02": [
@@ -71,7 +67,9 @@
     "away_score": "-",
     "status": "لم تبدأ",
     "time": "",
-    "url": "https://www.filgoal.com/matches/381220/مباراة-برايتون-مانشستر-يونايتد-في-الدوري-الإنجليزي-الممتاز"
+    "url": "https://www.filgoal.com/matches/381220/مباراة-برايتون-مانشستر-يونايتد-في-الدوري-الإنجليزي-الممتاز",
+    "start": "2027-01-02T14:30:00",
+    "venue": "أميكس (إنجلترا)"
    },
    {
     "id": "381223",
@@ -84,7 +82,9 @@
     "away_score": "-",
     "status": "لم تبدأ",
     "time": "",
-    "url": "https://www.filgoal.com/matches/381223/مباراة-ليفربول-كوفنتري-سيتي-في-الدوري-الإنجليزي-الممتاز"
+    "url": "https://www.filgoal.com/matches/381223/مباراة-ليفربول-كوفنتري-سيتي-في-الدوري-الإنجليزي-الممتاز",
+    "start": "2027-01-02T17:00:00",
+    "venue": "استاد أنفيلد (إنجلترا)"
    },
    {
     "id": "381221",
@@ -97,7 +97,9 @@
     "away_score": "-",
     "status": "لم تبدأ",
     "time": "",
-    "url": "https://www.filgoal.com/matches/381221/مباراة-أرسنال-إبسويتش-تاون-في-الدوري-الإنجليزي-الممتاز"
+    "url": "https://www.filgoal.com/matches/381221/مباراة-أرسنال-إبسويتش-تاون-في-الدوري-الإنجليزي-الممتاز",
+    "start": "2027-01-02T17:00:00",
+    "venue": "استاد الإمارات (إنجلترا)"
    },
    {
     "id": "375554",
@@ -110,7 +112,8 @@
     "away_score": "-",
     "status": "لم تبدأ",
     "time": "",
-    "url": "https://www.filgoal.com/matches/375554/مباراة-إسبانيول-برشلونة-في-الدوري-الإسباني"
+    "url": "https://www.filgoal.com/matches/375554/مباراة-إسبانيول-برشلونة-في-الدوري-الإسباني",
+    "start": "2027-01-02T22:00:00"
    },
    {
     "id": "374268",
@@ -123,7 +126,9 @@
     "away_score": "-",
     "status": "لم تبدأ",
     "time": "",
-    "url": "https://www.filgoal.com/matches/374268/مباراة-مونزا-ميلان-في-الدوري-الإيطالي"
+    "url": "https://www.filgoal.com/matches/374268/مباراة-مونزا-ميلان-في-الدوري-الإيطالي",
+    "start": "2027-01-02T21:45:00",
+    "venue": "ملعب يو باور (إيطاليا)"
    },
    {
     "id": "375557",
@@ -136,7 +141,36 @@
     "away_score": "-",
     "status": "لم تبدأ",
     "time": "",
-    "url": "https://www.filgoal.com/matches/375557/مباراة-رايو-فايكانو-أتلتيكو-مدريد-في-الدوري-الإسباني"
+    "url": "https://www.filgoal.com/matches/375557/مباراة-رايو-فايكانو-أتلتيكو-مدريد-في-الدوري-الإسباني",
+    "start": "2027-01-02T15:00:00"
+   }
+  ],
+  "2027-01-03": [
+   {
+    "id": "380732",
+    "league": "الدوري الفرنسي",
+    "home": "لانس",
+    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/309.png",
+    "home_score": "-",
+    "away": "باريس سان جيرمان",
+    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/237.png",
+    "away_score": "-",
+    "status": "لم تبدأ",
+    "time": "",
+    "url": "https://www.filgoal.com/matches/380732/مباراة-لانس-باريس-سان-جيرمان-في-الدوري-الفرنسي"
+   },
+   {
+    "id": "375559",
+    "league": "الدوري الإسباني",
+    "home": "ريال مدريد",
+    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/110.png",
+    "home_score": "-",
+    "away": "خيتافي",
+    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/317.png",
+    "away_score": "-",
+    "status": "لم تبدأ",
+    "time": "",
+    "url": "https://www.filgoal.com/matches/375559/مباراة-ريال-مدريد-خيتافي-في-الدوري-الإسباني"
    }
   ]
  }
