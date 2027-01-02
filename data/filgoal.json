@@ -61,15 +61,30 @@
     "league": "الدوري الإنجليزي الممتاز",
     "home": "برايتون",
     "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/1426.png",
-    "home_score": "0",
+    "home_score": "1",
     "away": "مانشستر يونايتد",
     "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/95.png",
     "away_score": "0",
     "status": "مباشر",
-    "time": "1:48",
+    "time": "",
     "url": "https://www.filgoal.com/matches/381220/مباراة-برايتون-مانشستر-يونايتد-في-الدوري-الإنجليزي-الممتاز",
     "start": "2027-01-02T14:30:00",
     "venue": "أميكس (إنجلترا)"
+   },
+   {
+    "id": "375557",
+    "league": "الدوري الإسباني",
+    "home": "رايو فايكانو",
+    "home_logo": "https://semedia.filgoal.com/Photos/Team/Medium/122.png",
+    "home_score": "0",
+    "away": "أتلتيكو مدريد",
+    "away_logo": "https://semedia.filgoal.com/Photos/Team/Medium/147.png",
+    "away_score": "1",
+    "status": "مباشر",
+    "time": "25:52",
+    "url": "https://www.filgoal.com/matches/375557/مباراة-رايو-فايكانو-أتلتيكو-مدريد-في-الدوري-الإسباني",
+    "start": "2027-01-02T15:00:00",
+    "venue": "فاليكاس (إسبانيا)"
    }
   ],
   "2027-01-03": [
